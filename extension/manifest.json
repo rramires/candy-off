@@ -5,6 +5,7 @@
   "description": "Desfoque campos e elementos durante gravações e ajuste o espelhamento no Google Meet.",
   "permissions": [
     "activeTab",
+    "scripting",
     "storage"
   ],
   "action": {
