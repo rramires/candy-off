@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Candy Off",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Desfoque campos e elementos durante gravações e ajuste o espelhamento no Google Meet.",
   "permissions": [
     "activeTab",
