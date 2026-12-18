@@ -12,7 +12,7 @@ Extensão para o Google Chrome que reúne, no mesmo painel, o desfoque de campos
 ## Desfoque para gravações
 
 - Abra o painel na aba que vai gravar. Em **Campos de formulário**, procure os campos pelo nome e marque os que quer desfocar. A lista começa desmarcada em cada página nova. Use **Atualizar lista** se a página carregar campos adicionais.
-- Use **Selecionar na página** para desfocar outros elementos, como cards, imagens ou blocos de texto. Passe o mouse para ver o contorno e clique para alternar o desfoque. Use **Alt + ↑** para subir para o elemento pai, ou **Alt + ↓** para voltar.
+- Use **Selecionar na página** para desfocar outros elementos, como cards, imagens ou blocos de texto. Passe o mouse para ver o contorno e clique para alternar o desfoque. Use **Alt + ↑** para subir para o elemento pai, ou **Alt + ↓** para voltar. Os elementos desfocados aparecem abaixo de **Selecionar na página**, identificados pelo nome ou ID quando disponível.
 - Clique em **Concluir configuração** no painel, em **Concluir** na página ou pressione **Esc** na página. Os contornos somem e o desfoque continua aplicado enquanto você digita ou interage. Use **Limpar tudo** para retirar o desfoque da página.
 
 O desfoque é visual, na página principal da aba atual. Recarregar ou navegar para outro documento reinicia a seleção. Elementos dentro de iframes, componentes com DOM encapsulado e interfaces nativas do navegador, como as sugestões de preenchimento automático, ficam fora do alcance do desfoque. A extensão não lê nem grava os valores digitados e não envia dados para fora do navegador.

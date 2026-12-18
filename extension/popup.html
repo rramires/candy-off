@@ -25,12 +25,13 @@
           <span class="pick-icon" aria-hidden="true"></span>
           Selecionar na página
         </button>
+        <ul class="panel-list blurred-items" id="blurred-items" aria-label="Elementos desfocados" hidden></ul>
         <div class="section-heading fields-heading">
           <label for="field-search">Campos de formulário</label>
           <button type="button" class="text-button" id="refresh-fields">Atualizar lista</button>
         </div>
         <input type="search" id="field-search" placeholder="Buscar campos">
-        <ul class="fields" id="fields" aria-label="Campos disponíveis"></ul>
+        <ul class="panel-list" id="fields" aria-label="Campos disponíveis"></ul>
         <p class="hint" id="empty-fields" role="status" hidden></p>
         <div class="actions">
           <button type="button" class="text-button" id="clear">Limpar tudo</button>

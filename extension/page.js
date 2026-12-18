@@ -232,8 +232,14 @@
     finishEditing();
   }
 
+  function listBlurredItems() {
+    return [...masks.keys()]
+      .filter(element => element.isConnected && !element.matches('input, textarea, select') && !isEditable(element))
+      .map(element => element.getAttribute('name')?.trim() || element.id.trim());
+  }
+
   function state() {
-    return { total: masks.size, editing: Boolean(editor) };
+    return { total: masks.size, editing: Boolean(editor), blurredItems: listBlurredItems() };
   }
 
   function setField({ id, enabled }) {

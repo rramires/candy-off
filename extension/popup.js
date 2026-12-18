@@ -5,6 +5,7 @@ const blurSection = document.querySelector('#blur-section');
 const blurControls = document.querySelector('#blur-controls');
 const pageMessage = document.querySelector('#page-message');
 const count = document.querySelector('#blur-count');
+const blurredItemList = document.querySelector('#blurred-items');
 const search = document.querySelector('#field-search');
 const fieldList = document.querySelector('#fields');
 const emptyFields = document.querySelector('#empty-fields');
@@ -84,7 +85,18 @@ function renderFields() {
     'Nenhum campo editável visível nesta página.';
 }
 
+function renderBlurredItems(items) {
+  blurredItemList.replaceChildren(...items.map((name, index) => {
+    const item = document.createElement('li');
+    const label = `Item ${index + 1}`;
+    item.textContent = name ? `${label} (${name})` : label;
+    return item;
+  }));
+  blurredItemList.hidden = items.length === 0;
+}
+
 function renderState(state) {
+  renderBlurredItems(state.blurredItems);
   count.hidden = false;
   count.textContent = state.total === 1 ? '1 item desfocado' : `${state.total} itens desfocados`;
   finish.disabled = !state.editing;

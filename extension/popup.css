@@ -172,7 +172,7 @@ input[type="search"]::placeholder {
   color: var(--muted);
 }
 
-.fields {
+.panel-list {
   display: grid;
   gap: 2px;
   max-height: 184px;
@@ -180,6 +180,19 @@ input[type="search"]::placeholder {
   padding: 0;
   margin: 6px 0 0;
   list-style: none;
+}
+
+.blurred-items {
+  max-height: 96px;
+}
+
+.blurred-items li {
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--background);
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .field-option {
