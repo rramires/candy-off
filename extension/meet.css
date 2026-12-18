@@ -1,0 +1,3 @@
+:root[data-hide-elements-meet-mirror] video {
+  transform: rotateY(180deg) !important;
+}
