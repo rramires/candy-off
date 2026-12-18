@@ -123,6 +123,7 @@ fieldList.addEventListener('change', ({ target }) => {
 });
 
 document.querySelector('#refresh-fields').addEventListener('click', () => runCommand('list'));
+document.querySelector('#pick').addEventListener('click', () => runCommand('pick', undefined, () => window.close()));
 finish.addEventListener('click', () => runCommand('finish', undefined, () => window.close()));
 clear.addEventListener('click', () => runCommand('clear'));
 

@@ -9,6 +9,7 @@
   let listedFields = new Map();
   let nextFieldId = 0;
   let editor;
+  let picker;
   let frameRequest = 0;
 
   function isEditable(element) {
@@ -137,6 +138,42 @@
         border-radius: 4px;
         filter: drop-shadow(0 0 1px #163a34);
       }
+      .preview {
+        border-color: #f8bb49;
+      }
+      .toolbar {
+        pointer-events: auto;
+        position: absolute;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-sizing: border-box;
+        width: max-content;
+        max-width: calc(100% - 32px);
+        padding: 8px 10px 8px 13px;
+        border: 1px solid #d8e3e2;
+        border-radius: 10px;
+        color: #173435;
+        background: white;
+        box-shadow: 0 3px 18px #17343529;
+        font: 13px/1.4 system-ui, sans-serif;
+        cursor: default;
+      }
+      button {
+        flex: none;
+        padding: 6px 9px;
+        border: 0;
+        border-radius: 6px;
+        color: white;
+        background: #00675c;
+        font: 600 13px/1.4 system-ui, sans-serif;
+        cursor: pointer;
+      }
+      button:hover { background: #005449; }
+      button:focus-visible { outline: 2px solid #00675c; outline-offset: 2px; }
     `);
     shadow.adoptedStyleSheets = [stylesheet];
     document.documentElement.append(host);
@@ -155,6 +192,7 @@
 
   function drawOutlines() {
     const rectangles = [...masks.values()].map(mask => [mask, mask.element.getBoundingClientRect()]);
+    const preview = picker?.candidates[picker.level]?.getBoundingClientRect();
     for (const [mask, rect] of rectangles) {
       if (!mask.outline) {
         mask.outline = document.createElement('div');
@@ -162,6 +200,10 @@
         editor.shadow.append(mask.outline);
       }
       positionOutline(mask.outline, rect);
+    }
+    if (picker) {
+      if (preview) positionOutline(picker.preview, preview);
+      else picker.preview.hidden = true;
     }
     frameRequest = requestAnimationFrame(drawOutlines);
   }
@@ -174,6 +216,11 @@
 
   function finishEditing() {
     if (!editor) return;
+    if (picker) {
+      picker.listeners.abort();
+      document.documentElement.removeAttribute('data-hide-elements-picking');
+      picker = undefined;
+    }
     cancelAnimationFrame(frameRequest);
     editor.host.remove();
     editor = undefined;
@@ -200,15 +247,84 @@
     return state();
   }
 
-  function onEscape(event) {
-    if (event.key !== 'Escape' || !editor) return;
+  function getPointedElement(event) {
+    const element = event.target;
+    if (!(element instanceof Element) || element === editor.host ||
+        element === document.body || element === document.documentElement) return null;
+    return element;
+  }
+
+  function updateCandidates(event) {
+    const element = getPointedElement(event);
+    if (element === picker.pointedElement) return;
+    picker.pointedElement = element;
+    picker.candidates = [];
+    picker.level = 0;
+    for (let ancestor = element; ancestor && ancestor !== document.body &&
+        ancestor !== document.documentElement; ancestor = ancestor.parentElement) {
+      if (isVisible(ancestor)) picker.candidates.push(ancestor);
+    }
+  }
+
+  function suppressPageAction(event) {
+    if (event.target === editor.host) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    finishEditing();
+  }
+
+  function pickElement(event) {
+    if (event.target === editor.host) return;
+    suppressPageAction(event);
+    updateCandidates(event);
+    const element = picker.candidates[picker.level];
+    if (element?.isConnected) setBlur(element, !masks.has(element));
+  }
+
+  function startPicking() {
+    if (picker) return;
+    startEditing();
+    document.documentElement.setAttribute('data-hide-elements-picking', '');
+    const preview = document.createElement('div');
+    preview.className = 'outline preview';
+    preview.hidden = true;
+    const toolbar = document.createElement('div');
+    toolbar.className = 'toolbar';
+    const hint = document.createElement('span');
+    hint.textContent = 'Clique para desfocar · Alt + ↑ seleciona o elemento pai';
+    const done = document.createElement('button');
+    done.type = 'button';
+    done.textContent = 'Concluir';
+    done.addEventListener('click', finishEditing);
+    toolbar.append(hint, done);
+    editor.shadow.append(preview, toolbar);
+
+    const listeners = new AbortController();
+    picker = { listeners, preview, candidates: [], level: 0 };
+    const options = { capture: true, signal: listeners.signal };
+    window.addEventListener('pointermove', updateCandidates, options);
+    window.addEventListener('click', pickElement, options);
+    for (const type of ['pointerdown', 'pointerup', 'contextmenu', 'auxclick', 'dragstart']) {
+      window.addEventListener(type, suppressPageAction, options);
+    }
+  }
+
+  function onEditorKey(event) {
+    if (!editor) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      finishEditing();
+    } else if (picker?.candidates.length && event.altKey &&
+        (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const step = event.key === 'ArrowUp' ? 1 : -1;
+      picker.level = Math.max(0, Math.min(picker.level + step, picker.candidates.length - 1));
+    }
   }
 
   globalThis.hideElementsPage = true;
-  window.addEventListener('keydown', onEscape, true);
+  window.addEventListener('keydown', onEditorKey, true);
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (sender.id !== chrome.runtime.id || message?.source !== 'hide-elements') return;
     switch (message.action) {
@@ -217,6 +333,10 @@
         break;
       case 'set-field':
         respond(setField(message));
+        break;
+      case 'pick':
+        startPicking();
+        respond(state());
         break;
       case 'finish':
         finishEditing();

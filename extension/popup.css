@@ -251,3 +251,30 @@ button:disabled {
 .primary-button:hover:not(:disabled) {
   background: var(--accent-hover);
 }
+
+.pick-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  margin-top: 10px;
+  border: 1px solid #b6d8d1;
+  color: var(--accent-hover);
+  background: var(--tint);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pick-button:hover {
+  border-color: var(--accent);
+  background: #d5eee7;
+}
+
+.pick-icon {
+  width: 14px;
+  height: 14px;
+  border: 1.5px dashed currentColor;
+  border-radius: 3px;
+}

@@ -1,3 +1,8 @@
 [data-hide-elements-blur] {
   filter: blur(14px) !important;
 }
+
+:root[data-hide-elements-picking],
+:root[data-hide-elements-picking] * {
+  cursor: crosshair !important;
+}
