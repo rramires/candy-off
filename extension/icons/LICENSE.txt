@@ -1,5 +1,6 @@
-Candy Off icon by Lucide
+Icons by Lucide
 https://lucide.dev/icons/candy-off
+https://lucide.dev/icons/square-dashed-mouse-pointer
 
 ISC License
 

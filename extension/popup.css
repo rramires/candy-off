@@ -286,8 +286,9 @@ button:disabled {
 }
 
 .pick-icon {
-  width: 14px;
-  height: 14px;
-  border: 1.5px dashed currentColor;
-  border-radius: 3px;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: url("icons/square-dashed-mouse-pointer.svg") center / contain no-repeat;
 }
