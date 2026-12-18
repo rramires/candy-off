@@ -23,6 +23,8 @@ O desfoque é visual, na página principal da aba atual. Recarregar ou navegar p
 
 Na aba do Meet, marque ou desmarque **Espelhar vídeos**. O controle altera a orientação dos vídeos exibidos na página, inclusive quando a própria aba ou janela do Meet entra na captura. O fluxo da câmera enviado pelo Meet segue como antes. A preferência fica salva localmente.
 
-## Ícones
+## Licenças
+
+O código da extensão está sob a [licença MIT](LICENSE).
 
 A marca e o botão de seleção usam ícones do Lucide sob a licença ISC. [Candy Off](https://lucide.dev/icons/candy-off) · [Square Dashed Mouse Pointer](https://lucide.dev/icons/square-dashed-mouse-pointer) · [Licença incluída no pacote](extension/icons/LICENSE.txt).
