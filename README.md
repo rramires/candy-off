@@ -2,6 +2,8 @@
 
 Extensão para o Google Chrome que reúne, no mesmo painel, o desfoque de campos e elementos da página e o controle de espelhamento no Google Meet. Feita em HTML, CSS e JavaScript puros, sem dependências em tempo de execução.
 
+A interface acompanha o idioma do Chrome. Está disponível em português do Brasil e inglês, com português do Brasil como idioma padrão para os demais idiomas do navegador.
+
 ## Instalação
 
 1. Baixe e extraia o ZIP do Chrome em [Releases](https://github.com/rramires/candy-off/releases). Se clonou o repositório, use a pasta `extension/`.

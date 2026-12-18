@@ -36,7 +36,7 @@
       element.getAttribute('placeholder'), element.getAttribute('name'), element.id]
       .map(text => text?.replace(/\s+/g, ' ').trim())
       .find(Boolean);
-    return (label || `Campo ${index + 1}`).slice(0, 110);
+    return (label || chrome.i18n.getMessage('unnamedField', String(index + 1))).slice(0, 110);
   }
 
   function listFields() {
@@ -245,7 +245,7 @@
   function setField({ id, enabled }) {
     const field = listedFields.get(id);
     if (!field?.isConnected) {
-      return { ...state(), fields: listFields(), error: 'A página mudou. Selecione o campo novamente.' };
+      return { ...state(), fields: listFields(), error: chrome.i18n.getMessage('fieldChanged') };
     }
     setBlur(field, enabled === true);
     if (masks.size) startEditing();
@@ -295,11 +295,12 @@
     preview.hidden = true;
     const toolbar = document.createElement('div');
     toolbar.className = 'toolbar';
+    toolbar.lang = chrome.i18n.getMessage('documentLanguage');
     const hint = document.createElement('span');
-    hint.textContent = 'Clique para desfocar · Alt + ↑ seleciona o elemento pai';
+    hint.textContent = chrome.i18n.getMessage('pickerHint');
     const done = document.createElement('button');
     done.type = 'button';
-    done.textContent = 'Concluir';
+    done.textContent = chrome.i18n.getMessage('pickerDone');
     done.addEventListener('click', finishEditing);
     toolbar.append(hint, done);
     editor.shadow.append(preview, toolbar);

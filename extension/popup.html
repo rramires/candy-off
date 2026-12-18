@@ -16,26 +16,26 @@
   <main>
     <section class="surface" id="blur-section" aria-labelledby="blur-heading" aria-busy="true">
       <div class="section-heading">
-        <h2 id="blur-heading">Desfoque na página</h2>
+        <h2 id="blur-heading" data-i18n="blurHeading"></h2>
         <p class="count" id="blur-count" aria-live="polite" hidden></p>
       </div>
-      <p class="hint" id="page-message" role="status">Conectando à página…</p>
+      <p class="hint" id="page-message" role="status" data-i18n="connectingToPage"></p>
       <div id="blur-controls" hidden>
         <button type="button" class="pick-button" id="pick">
           <span class="pick-icon" aria-hidden="true"></span>
-          Selecionar na página
+          <span data-i18n="pickElement"></span>
         </button>
-        <ul class="panel-list blurred-items" id="blurred-items" aria-label="Elementos desfocados" hidden></ul>
+        <ul class="panel-list blurred-items" id="blurred-items" data-i18n="blurredElements" data-i18n-attribute="aria-label" hidden></ul>
         <div class="section-heading fields-heading">
-          <label for="field-search">Campos de formulário</label>
-          <button type="button" class="text-button" id="refresh-fields">Atualizar lista</button>
+          <label for="field-search" data-i18n="formFields"></label>
+          <button type="button" class="text-button" id="refresh-fields" data-i18n="refreshFields"></button>
         </div>
-        <input type="search" id="field-search" placeholder="Buscar campos">
-        <ul class="panel-list" id="fields" aria-label="Campos disponíveis"></ul>
+        <input type="search" id="field-search" data-i18n="searchFields" data-i18n-attribute="placeholder">
+        <ul class="panel-list" id="fields" data-i18n="availableFields" data-i18n-attribute="aria-label"></ul>
         <p class="hint" id="empty-fields" role="status" hidden></p>
         <div class="actions">
-          <button type="button" class="text-button" id="clear">Limpar tudo</button>
-          <button type="button" class="primary-button" id="finish" disabled>Concluir configuração</button>
+          <button type="button" class="text-button" id="clear" data-i18n="clearAll"></button>
+          <button type="button" class="primary-button" id="finish" data-i18n="finishSetup" disabled></button>
         </div>
       </div>
     </section>
@@ -44,9 +44,9 @@
       <h2 id="meet-heading">Google Meet</h2>
       <label class="meet-control">
         <input id="mirror" type="checkbox" role="switch" disabled>
-        <span>Espelhar vídeos</span>
+        <span data-i18n="mirrorVideos"></span>
       </label>
-      <p class="hint" id="mirror-hint">Abra o Google Meet para alterar o espelhamento.</p>
+      <p class="hint" id="mirror-hint" data-i18n="openMeet"></p>
     </section>
     <p id="error" class="error" role="alert" hidden></p>
   </main>

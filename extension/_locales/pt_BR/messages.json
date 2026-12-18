@@ -1,0 +1,117 @@
+{
+  "documentLanguage": {
+    "message": "pt-BR"
+  },
+  "extensionDescription": {
+    "message": "Desfoque campos e elementos durante gravações e ajuste o espelhamento no Google Meet."
+  },
+  "blurHeading": {
+    "message": "Desfoque na página"
+  },
+  "connectingToPage": {
+    "message": "Conectando à página…"
+  },
+  "pickElement": {
+    "message": "Selecionar na página"
+  },
+  "blurredElements": {
+    "message": "Elementos desfocados"
+  },
+  "formFields": {
+    "message": "Campos de formulário"
+  },
+  "refreshFields": {
+    "message": "Atualizar lista"
+  },
+  "searchFields": {
+    "message": "Buscar campos"
+  },
+  "availableFields": {
+    "message": "Campos disponíveis"
+  },
+  "clearAll": {
+    "message": "Limpar tudo"
+  },
+  "finishSetup": {
+    "message": "Concluir configuração"
+  },
+  "mirrorVideos": {
+    "message": "Espelhar vídeos"
+  },
+  "openMeet": {
+    "message": "Abra o Google Meet para alterar o espelhamento."
+  },
+  "mirrorEffect": {
+    "message": "Altera os vídeos exibidos nesta página do Meet."
+  },
+  "mirrorSaveError": {
+    "message": "Não foi possível salvar o ajuste de espelhamento."
+  },
+  "mirrorLoadError": {
+    "message": "Não foi possível carregar o ajuste de espelhamento."
+  },
+  "noMatchingFields": {
+    "message": "Nenhum campo corresponde à busca."
+  },
+  "noEditableFields": {
+    "message": "Nenhum campo editável visível nesta página."
+  },
+  "unnamedField": {
+    "message": "Campo $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "unnamedItem": {
+    "message": "Item $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "namedItem": {
+    "message": "Item $NUMBER$ ($NAME$)",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      },
+      "name": {
+        "content": "$2",
+        "example": "card"
+      }
+    }
+  },
+  "oneItemBlurred": {
+    "message": "1 item desfocado"
+  },
+  "itemsBlurred": {
+    "message": "$COUNT$ itens desfocados",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "connectionChanged": {
+    "message": "A conexão com a página mudou. Abra o painel novamente."
+  },
+  "unsupportedPage": {
+    "message": "O Chrome não permite aplicar desfoque nesta página."
+  },
+  "fieldChanged": {
+    "message": "A página mudou. Selecione o campo novamente."
+  },
+  "pickerHint": {
+    "message": "Clique para desfocar · Alt + ↑ seleciona o elemento pai"
+  },
+  "pickerDone": {
+    "message": "Concluir"
+  }
+}

@@ -12,6 +12,14 @@ const emptyFields = document.querySelector('#empty-fields');
 const finish = document.querySelector('#finish');
 const clear = document.querySelector('#clear');
 
+document.documentElement.lang = chrome.i18n.getMessage('documentLanguage');
+for (const element of document.querySelectorAll('[data-i18n]')) {
+  const message = chrome.i18n.getMessage(element.dataset.i18n);
+  const attribute = element.dataset.i18nAttribute;
+  if (attribute) element.setAttribute(attribute, message);
+  else element.textContent = message;
+}
+
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 let fields = [];
 let commands = Promise.resolve();
@@ -27,7 +35,7 @@ async function configureMirror() {
   const { mirrorMeet = false } = await chrome.storage.local.get('mirrorMeet');
   mirror.checked = mirrorMeet;
   mirror.disabled = false;
-  mirrorHint.textContent = 'Altera os vídeos exibidos nesta página do Meet.';
+  mirrorHint.textContent = chrome.i18n.getMessage('mirrorEffect');
 
   mirror.addEventListener('change', async () => {
     const checked = mirror.checked;
@@ -37,7 +45,7 @@ async function configureMirror() {
       showError('');
     } catch {
       mirror.checked = !checked;
-      showError('Não foi possível salvar o ajuste de espelhamento.');
+      showError(chrome.i18n.getMessage('mirrorSaveError'));
     } finally {
       mirror.disabled = false;
     }
@@ -60,7 +68,7 @@ async function connectToPage() {
 }
 
 function searchText(text) {
-  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR');
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase(document.documentElement.lang);
 }
 
 function renderFields() {
@@ -81,15 +89,15 @@ function renderFields() {
     return item;
   }));
   emptyFields.hidden = visibleFields.length > 0;
-  emptyFields.textContent = fields.length ? 'Nenhum campo corresponde à busca.' :
-    'Nenhum campo editável visível nesta página.';
+  emptyFields.textContent = chrome.i18n.getMessage(fields.length ? 'noMatchingFields' : 'noEditableFields');
 }
 
 function renderBlurredItems(items) {
   blurredItemList.replaceChildren(...items.map((name, index) => {
     const item = document.createElement('li');
-    const label = `Item ${index + 1}`;
-    item.textContent = name ? `${label} (${name})` : label;
+    const number = String(index + 1);
+    item.textContent = name ? chrome.i18n.getMessage('namedItem', [number, name]) :
+      chrome.i18n.getMessage('unnamedItem', number);
     return item;
   }));
   blurredItemList.hidden = items.length === 0;
@@ -98,7 +106,8 @@ function renderBlurredItems(items) {
 function renderState(state) {
   renderBlurredItems(state.blurredItems);
   count.hidden = false;
-  count.textContent = state.total === 1 ? '1 item desfocado' : `${state.total} itens desfocados`;
+  count.textContent = state.total === 1 ? chrome.i18n.getMessage('oneItemBlurred') :
+    chrome.i18n.getMessage('itemsBlurred', String(state.total));
   finish.disabled = !state.editing;
   clear.disabled = !state.total;
   if (state.fields) {
@@ -116,7 +125,7 @@ function runCommand(action, data, onSuccess, onFailure) {
       onSuccess?.(state);
     } catch {
       onFailure?.();
-      showError('A conexão com a página mudou. Abra o painel novamente.');
+      showError(chrome.i18n.getMessage('connectionChanged'));
     }
   });
 }
@@ -144,7 +153,7 @@ try {
   pageMessage.hidden = true;
   blurControls.hidden = false;
 } catch {
-  pageMessage.textContent = 'O Chrome não permite aplicar desfoque nesta página.';
+  pageMessage.textContent = chrome.i18n.getMessage('unsupportedPage');
 } finally {
   blurSection.removeAttribute('aria-busy');
 }
@@ -152,5 +161,5 @@ try {
 try {
   await configureMirror();
 } catch {
-  showError('Não foi possível carregar o ajuste de espelhamento.');
+  showError(chrome.i18n.getMessage('mirrorLoadError'));
 }

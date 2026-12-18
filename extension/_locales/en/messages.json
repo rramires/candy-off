@@ -1,0 +1,117 @@
+{
+  "documentLanguage": {
+    "message": "en"
+  },
+  "extensionDescription": {
+    "message": "Blur fields and elements during recordings and adjust mirroring in Google Meet."
+  },
+  "blurHeading": {
+    "message": "Blur on this page"
+  },
+  "connectingToPage": {
+    "message": "Connecting to the page…"
+  },
+  "pickElement": {
+    "message": "Select on page"
+  },
+  "blurredElements": {
+    "message": "Blurred elements"
+  },
+  "formFields": {
+    "message": "Form fields"
+  },
+  "refreshFields": {
+    "message": "Refresh list"
+  },
+  "searchFields": {
+    "message": "Search fields"
+  },
+  "availableFields": {
+    "message": "Available fields"
+  },
+  "clearAll": {
+    "message": "Clear all"
+  },
+  "finishSetup": {
+    "message": "Finish setup"
+  },
+  "mirrorVideos": {
+    "message": "Mirror videos"
+  },
+  "openMeet": {
+    "message": "Open Google Meet to change mirroring."
+  },
+  "mirrorEffect": {
+    "message": "Changes how videos are displayed on this Meet page."
+  },
+  "mirrorSaveError": {
+    "message": "Could not save the mirroring setting."
+  },
+  "mirrorLoadError": {
+    "message": "Could not load the mirroring setting."
+  },
+  "noMatchingFields": {
+    "message": "No fields match your search."
+  },
+  "noEditableFields": {
+    "message": "No visible editable fields on this page."
+  },
+  "unnamedField": {
+    "message": "Field $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "unnamedItem": {
+    "message": "Item $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "namedItem": {
+    "message": "Item $NUMBER$ ($NAME$)",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      },
+      "name": {
+        "content": "$2",
+        "example": "card"
+      }
+    }
+  },
+  "oneItemBlurred": {
+    "message": "1 item blurred"
+  },
+  "itemsBlurred": {
+    "message": "$COUNT$ items blurred",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "connectionChanged": {
+    "message": "The connection to the page changed. Reopen the panel."
+  },
+  "unsupportedPage": {
+    "message": "Chrome does not allow blurring on this page."
+  },
+  "fieldChanged": {
+    "message": "The page changed. Select the field again."
+  },
+  "pickerHint": {
+    "message": "Click to blur · Alt + ↑ selects the parent element"
+  },
+  "pickerDone": {
+    "message": "Done"
+  }
+}
