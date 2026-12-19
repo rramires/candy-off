@@ -17,6 +17,9 @@
   "selectedElements": {
     "message": "Selected elements"
   },
+  "blurStrength": {
+    "message": "Blur strength"
+  },
   "formFields": {
     "message": "Form fields"
   },

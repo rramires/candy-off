@@ -17,6 +17,9 @@
   "selectedElements": {
     "message": "Elementos selecionados"
   },
+  "blurStrength": {
+    "message": "Intensidade do desfoque"
+  },
   "formFields": {
     "message": "Campos de formulário"
   },

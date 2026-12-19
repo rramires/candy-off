@@ -2,6 +2,7 @@
   if (globalThis.hideElementsPage) return;
 
   const blurAttribute = 'data-hide-elements-blur';
+  const maxBlurStrength = 14;
   const editableSelector = 'input, textarea, [contenteditable]';
   const textInputTypes = new Set(['text', 'search', 'email', 'tel', 'url', 'password', 'number']);
   const masks = new Map();
@@ -9,6 +10,7 @@
   let listedFields = new Map();
   let nextFieldId = 0;
   let nextItemId = 0;
+  let blurStrength = maxBlurStrength;
   let editor;
   let picker;
   let frameRequest = 0;
@@ -275,7 +277,13 @@
   }
 
   function pageState() {
-    return { ...state(), fields: listFields(), selectedItems: listSelectedItems() };
+    return {
+      ...state(),
+      fields: listFields(),
+      selectedItems: listSelectedItems(),
+      blurStrength,
+      maxBlurStrength,
+    };
   }
 
   function updateEditing() {
@@ -301,6 +309,14 @@
     }
     setMaskEnabled(mask, enabled === true);
     return updateEditing();
+  }
+
+  function setBlurStrength({ level }) {
+    if (Number.isInteger(level) && level >= 1 && level <= maxBlurStrength) {
+      blurStrength = level;
+      document.documentElement.style.setProperty('--candy-off-blur-radius', `${level}px`, 'important');
+    }
+    return state();
   }
 
   function getPointedElement(event) {
@@ -395,6 +411,9 @@
         break;
       case 'set-item':
         respond(setItem(message));
+        break;
+      case 'set-strength':
+        respond(setBlurStrength(message));
         break;
       case 'pick':
         startPicking();

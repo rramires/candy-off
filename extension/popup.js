@@ -6,6 +6,8 @@ const blurControls = document.querySelector('#blur-controls');
 const pageMessage = document.querySelector('#page-message');
 const count = document.querySelector('#blur-count');
 const blurredItemList = document.querySelector('#blurred-items');
+const strength = document.querySelector('#blur-strength');
+const strengthValue = document.querySelector('#blur-strength-value');
 const search = document.querySelector('#field-search');
 const fieldList = document.querySelector('#fields');
 const emptyFields = document.querySelector('#empty-fields');
@@ -107,8 +109,9 @@ function renderSelectedItems(items) {
 function renderState(state) {
   if (state.selectedItems) renderSelectedItems(state.selectedItems);
   count.hidden = false;
-  count.textContent = state.total === 1 ? chrome.i18n.getMessage('oneItemBlurred') :
+  const blurCount = state.total === 1 ? chrome.i18n.getMessage('oneItemBlurred') :
     chrome.i18n.getMessage('itemsBlurred', String(state.total));
+  if (count.textContent !== blurCount) count.textContent = blurCount;
   finish.disabled = !state.editing;
   clear.disabled = !state.total;
   if (state.fields) {
@@ -154,13 +157,27 @@ blurredItemList.addEventListener('change', ({ target }) => {
   });
 });
 
+function renderStrength() {
+  strengthValue.value = `${strength.value} px`;
+  strength.setAttribute('aria-valuetext', strengthValue.value);
+}
+
+strength.addEventListener('input', () => {
+  renderStrength();
+  runCommand('set-strength', { level: strength.valueAsNumber });
+});
+
 document.querySelector('#refresh-fields').addEventListener('click', () => runCommand('list'));
 document.querySelector('#pick').addEventListener('click', () => runCommand('pick', undefined, () => window.close()));
 finish.addEventListener('click', () => runCommand('finish', undefined, () => window.close()));
 clear.addEventListener('click', () => runCommand('clear'));
 
 try {
-  renderState(await connectToPage());
+  const state = await connectToPage();
+  strength.max = state.maxBlurStrength;
+  strength.value = state.blurStrength;
+  renderStrength();
+  renderState(state);
   pageMessage.hidden = true;
   blurControls.hidden = false;
 } catch {

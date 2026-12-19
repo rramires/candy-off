@@ -152,6 +152,26 @@ input:disabled {
   white-space: nowrap;
 }
 
+.strength-control {
+  margin-top: 12px;
+}
+
+.strength-control label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.strength-control output {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.strength-control input {
+  width: 100%;
+  margin: 4px 0 0;
+}
+
 .fields-heading {
   margin: 12px 0 5px;
   font-size: 13px;

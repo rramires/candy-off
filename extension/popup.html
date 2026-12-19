@@ -26,6 +26,13 @@
           <span data-i18n="pickElement"></span>
         </button>
         <ul class="panel-list blurred-items" id="blurred-items" data-i18n="selectedElements" data-i18n-attribute="aria-label" hidden></ul>
+        <div class="strength-control">
+          <div class="section-heading">
+            <label for="blur-strength" data-i18n="blurStrength"></label>
+            <output id="blur-strength-value" for="blur-strength" aria-hidden="true"></output>
+          </div>
+          <input type="range" id="blur-strength" min="1" step="1">
+        </div>
         <div class="section-heading fields-heading">
           <label for="field-search" data-i18n="formFields"></label>
           <button type="button" class="text-button" id="refresh-fields" data-i18n="refreshFields"></button>
