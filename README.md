@@ -6,7 +6,7 @@ Candy Off is a Google Chrome extension that brings page blurring and Google Meet
 
 The interface uses Brazilian Portuguese when Chrome is set to pt-BR. English is the default for all other browser locales.
 
-![Candy Off popup in English showing a remembered page and the Saved pages list](docs/images/candy-off-en.png)
+![Candy Off popup in English with the main switch on and the Saved pages list](docs/images/candy-off-en.png)
 
 ## Installation
 
@@ -14,6 +14,10 @@ The interface uses Brazilian Portuguese when Chrome is set to pt-BR. English is 
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the folder containing `manifest.json`.
 4. Open Chrome's extensions menu and pin **Candy Off** to the toolbar for easy access.
+
+## Pausing Candy Off
+
+Use the switch to the right of the Candy Off title to pause blur and Meet mirroring in every tab. It starts on by default. Turn it back on to restore the effects with your selections, saved pages, blur strength, and Meet preference intact.
 
 ## Blurring content for recordings
 

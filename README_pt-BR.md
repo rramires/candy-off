@@ -6,7 +6,7 @@ Extensão para o Google Chrome que reúne, no mesmo painel, o desfoque de campos
 
 A interface usa português do Brasil quando o Chrome está em pt-BR. O inglês é o idioma padrão para as demais configurações do navegador.
 
-![Painel da Candy Off em português do Brasil com uma página lembrada e a lista Páginas salvas](docs/images/candy-off-pt-BR.png)
+![Painel da Candy Off em português do Brasil com o interruptor geral ligado e a lista Páginas salvas](docs/images/candy-off-pt-BR.png)
 
 ## Instalação
 
@@ -14,6 +14,10 @@ A interface usa português do Brasil quando o Chrome está em pt-BR. O inglês �
 2. No Chrome, abra `chrome://extensions` e ative **Modo do desenvolvedor**.
 3. Clique em **Carregar sem compactação** e selecione a pasta que contém o arquivo `manifest.json`.
 4. Abra o menu de extensões do Chrome e fixe **Candy Off** na barra de ferramentas para acessar o painel.
+
+## Pausar a Candy Off
+
+Use o interruptor à direita do título para pausar o desfoque e o espelhamento do Meet em todas as abas. Ele começa ligado por padrão. Ao religar, os efeitos voltam com as seleções, as páginas salvas, a intensidade e a preferência do Meet preservadas.
 
 ## Desfoque para gravações
 
