@@ -14,8 +14,8 @@
   "pickElement": {
     "message": "Selecionar na página"
   },
-  "blurredElements": {
-    "message": "Elementos desfocados"
+  "selectedElements": {
+    "message": "Elementos selecionados"
   },
   "formFields": {
     "message": "Campos de formulário"
@@ -108,8 +108,11 @@
   "fieldChanged": {
     "message": "A página mudou. Selecione o campo novamente."
   },
+  "itemChanged": {
+    "message": "A página mudou. Selecione o elemento novamente."
+  },
   "pickerHint": {
-    "message": "Clique para desfocar · Alt + ↑ seleciona o elemento pai"
+    "message": "Clique para adicionar ou remover · Alt + ↑ seleciona o elemento pai"
   },
   "pickerDone": {
     "message": "Concluir"

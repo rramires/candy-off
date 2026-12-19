@@ -8,6 +8,7 @@
   const fieldIds = new WeakMap();
   let listedFields = new Map();
   let nextFieldId = 0;
+  let nextItemId = 0;
   let editor;
   let picker;
   let frameRequest = 0;
@@ -51,7 +52,7 @@
         return {
           id,
           label: describeField(element, index),
-          masked: masks.has(element),
+          masked: masks.get(element)?.enabled === true,
         };
       });
   }
@@ -76,7 +77,7 @@
   const observer = new MutationObserver(() => {
     for (const [element, mask] of masks) {
       if (element.isConnected) {
-        if (!element.hasAttribute(blurAttribute)) element.setAttribute(blurAttribute, '');
+        element.toggleAttribute(blurAttribute, mask.enabled);
         continue;
       }
       if (!mask.selector || mask.page !== pageKey()) continue;
@@ -86,40 +87,61 @@
           replacement.getAttribute('type') !== element.getAttribute('type')) continue;
       element.removeAttribute(blurAttribute);
       masks.delete(element);
+      if (masks.has(replacement)) {
+        mask.outline?.remove();
+        continue;
+      }
       mask.element = replacement;
       if (mask.fieldId) {
         fieldIds.set(replacement, mask.fieldId);
         listedFields.set(mask.fieldId, replacement);
       }
-      replacement.setAttribute(blurAttribute, '');
-      if (!masks.has(replacement)) masks.set(replacement, mask);
-      else mask.outline?.remove();
+      replacement.toggleAttribute(blurAttribute, mask.enabled);
+      masks.set(replacement, mask);
     }
   });
 
-  function setBlur(element, enabled) {
-    if (enabled && !masks.has(element)) {
-      element.setAttribute(blurAttribute, '');
-      masks.set(element, {
-        element,
-        selector: uniqueSelector(element),
-        page: pageKey(),
-        fieldId: fieldIds.get(element),
-      });
-      if (masks.size === 1) {
-        observer.observe(document.documentElement, {
-          subtree: true,
-          childList: true,
-          attributes: true,
-          attributeFilter: [blurAttribute],
-        });
-      }
-    } else if (!enabled && masks.has(element)) {
-      masks.get(element).outline?.remove();
-      masks.delete(element);
-      element.removeAttribute(blurAttribute);
-      if (!masks.size) observer.disconnect();
+  function setMaskEnabled(mask, enabled) {
+    mask.enabled = enabled;
+    mask.element.toggleAttribute(blurAttribute, enabled);
+    if (!enabled) {
+      mask.outline?.remove();
+      delete mask.outline;
     }
+  }
+
+  function addMask(element) {
+    const existing = masks.get(element);
+    if (existing) {
+      setMaskEnabled(existing, true);
+      return;
+    }
+    const isField = element.matches('input, textarea, select') || isEditable(element);
+    const mask = {
+      element,
+      selector: uniqueSelector(element),
+      page: pageKey(),
+      fieldId: fieldIds.get(element),
+      itemId: isField ? null : ++nextItemId,
+    };
+    masks.set(element, mask);
+    setMaskEnabled(mask, true);
+    if (masks.size === 1) {
+      observer.observe(document.documentElement, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: [blurAttribute],
+      });
+    }
+  }
+
+  function removeMask(element) {
+    const mask = masks.get(element);
+    if (!mask) return;
+    setMaskEnabled(mask, false);
+    masks.delete(element);
+    if (!masks.size) observer.disconnect();
   }
 
   function createEditor() {
@@ -191,7 +213,8 @@
   }
 
   function drawOutlines() {
-    const rectangles = [...masks.values()].map(mask => [mask, mask.element.getBoundingClientRect()]);
+    const rectangles = [...masks.values()].filter(mask => mask.enabled)
+      .map(mask => [mask, mask.element.getBoundingClientRect()]);
     const preview = picker?.candidates[picker.level]?.getBoundingClientRect();
     for (const [mask, rect] of rectangles) {
       if (!mask.outline) {
@@ -228,29 +251,56 @@
   }
 
   function clearMasks() {
-    for (const element of masks.keys()) setBlur(element, false);
+    for (const [element, mask] of masks) {
+      if (mask.itemId) setMaskEnabled(mask, false);
+      else removeMask(element);
+    }
     finishEditing();
   }
 
-  function listBlurredItems() {
-    return [...masks.keys()]
-      .filter(element => element.isConnected && !element.matches('input, textarea, select') && !isEditable(element))
-      .map(element => element.getAttribute('name')?.trim() || element.id.trim());
+  function listSelectedItems() {
+    return [...masks.values()]
+      .filter(mask => mask.itemId && mask.element.isConnected)
+      .sort((left, right) => left.itemId - right.itemId)
+      .map(({ itemId, element, enabled }) => ({
+        id: itemId,
+        name: element.getAttribute('name')?.trim() || element.id.trim(),
+        masked: enabled,
+      }));
   }
 
   function state() {
-    return { total: masks.size, editing: Boolean(editor), blurredItems: listBlurredItems() };
+    const total = [...masks.values()].filter(mask => mask.enabled).length;
+    return { total, editing: Boolean(editor) };
+  }
+
+  function pageState() {
+    return { ...state(), fields: listFields(), selectedItems: listSelectedItems() };
+  }
+
+  function updateEditing() {
+    if ([...masks.values()].some(mask => mask.enabled)) startEditing();
+    else finishEditing();
+    return state();
   }
 
   function setField({ id, enabled }) {
     const field = listedFields.get(id);
     if (!field?.isConnected) {
-      return { ...state(), fields: listFields(), error: chrome.i18n.getMessage('fieldChanged') };
+      return { ...pageState(), error: chrome.i18n.getMessage('fieldChanged') };
     }
-    setBlur(field, enabled === true);
-    if (masks.size) startEditing();
-    else finishEditing();
-    return state();
+    if (enabled === true) addMask(field);
+    else removeMask(field);
+    return updateEditing();
+  }
+
+  function setItem({ id, enabled }) {
+    const mask = [...masks.values()].find(mask => mask.itemId === id);
+    if (!mask?.element.isConnected) {
+      return { ...pageState(), error: chrome.i18n.getMessage('itemChanged') };
+    }
+    setMaskEnabled(mask, enabled === true);
+    return updateEditing();
   }
 
   function getPointedElement(event) {
@@ -283,7 +333,9 @@
     suppressPageAction(event);
     updateCandidates(event);
     const element = picker.candidates[picker.level];
-    if (element?.isConnected) setBlur(element, !masks.has(element));
+    if (!element?.isConnected) return;
+    if (masks.has(element)) removeMask(element);
+    else addMask(element);
   }
 
   function startPicking() {
@@ -336,10 +388,13 @@
     if (sender.id !== chrome.runtime.id || message?.source !== 'hide-elements') return;
     switch (message.action) {
       case 'list':
-        respond({ ...state(), fields: listFields() });
+        respond(pageState());
         break;
       case 'set-field':
         respond(setField(message));
+        break;
+      case 'set-item':
+        respond(setItem(message));
         break;
       case 'pick':
         startPicking();
@@ -351,7 +406,7 @@
         break;
       case 'clear':
         clearMasks();
-        respond({ ...state(), fields: listFields() });
+        respond(pageState());
         break;
     }
   });

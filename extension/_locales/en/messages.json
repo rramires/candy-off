@@ -14,8 +14,8 @@
   "pickElement": {
     "message": "Select on page"
   },
-  "blurredElements": {
-    "message": "Blurred elements"
+  "selectedElements": {
+    "message": "Selected elements"
   },
   "formFields": {
     "message": "Form fields"
@@ -108,8 +108,11 @@
   "fieldChanged": {
     "message": "The page changed. Select the field again."
   },
+  "itemChanged": {
+    "message": "The page changed. Select the element again."
+  },
   "pickerHint": {
-    "message": "Click to blur · Alt + ↑ selects the parent element"
+    "message": "Click to add or remove · Alt + ↑ selects the parent element"
   },
   "pickerDone": {
     "message": "Done"

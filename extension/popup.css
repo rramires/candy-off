@@ -186,16 +186,7 @@ input[type="search"]::placeholder {
   max-height: 96px;
 }
 
-.blurred-items li {
-  padding: 4px 8px;
-  border-radius: 6px;
-  color: var(--muted);
-  background: var(--background);
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-
-.field-option {
+.blur-option {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -206,13 +197,19 @@ input[type="search"]::placeholder {
   overflow-wrap: anywhere;
 }
 
-.field-option:hover,
-.field-option:focus-within,
-.field-option:has(input:checked) {
+.blurred-items .blur-option {
+  min-height: 28px;
+  background: var(--background);
+  font-size: 12px;
+}
+
+.blur-option:hover,
+.blur-option:focus-within,
+.blur-option:has(input:checked) {
   background: var(--tint);
 }
 
-.field-option input {
+.blur-option input {
   flex: none;
   margin: 0;
   width: 15px;

@@ -71,40 +71,41 @@ function searchText(text) {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase(document.documentElement.lang);
 }
 
+function createBlurOption({ id, label, masked }) {
+  const item = document.createElement('li');
+  const control = document.createElement('label');
+  const checkbox = document.createElement('input');
+  const text = document.createElement('span');
+  control.className = 'blur-option';
+  checkbox.type = 'checkbox';
+  checkbox.defaultChecked = masked;
+  checkbox.dataset.id = id;
+  text.textContent = label;
+  control.append(checkbox, text);
+  item.append(control);
+  return item;
+}
+
 function renderFields() {
   const query = searchText(search.value.trim());
   const visibleFields = fields.filter(field => searchText(field.label).includes(query));
-  fieldList.replaceChildren(...visibleFields.map(field => {
-    const item = document.createElement('li');
-    const label = document.createElement('label');
-    const checkbox = document.createElement('input');
-    const text = document.createElement('span');
-    label.className = 'field-option';
-    checkbox.type = 'checkbox';
-    checkbox.checked = field.masked;
-    checkbox.dataset.id = field.id;
-    text.textContent = field.label;
-    label.append(checkbox, text);
-    item.append(label);
-    return item;
-  }));
+  fieldList.replaceChildren(...visibleFields.map(createBlurOption));
   emptyFields.hidden = visibleFields.length > 0;
   emptyFields.textContent = chrome.i18n.getMessage(fields.length ? 'noMatchingFields' : 'noEditableFields');
 }
 
-function renderBlurredItems(items) {
-  blurredItemList.replaceChildren(...items.map((name, index) => {
-    const item = document.createElement('li');
+function renderSelectedItems(items) {
+  blurredItemList.replaceChildren(...items.map(({ id, name, masked }, index) => {
     const number = String(index + 1);
-    item.textContent = name ? chrome.i18n.getMessage('namedItem', [number, name]) :
+    const label = name ? chrome.i18n.getMessage('namedItem', [number, name]) :
       chrome.i18n.getMessage('unnamedItem', number);
-    return item;
+    return createBlurOption({ id, label, masked });
   }));
   blurredItemList.hidden = items.length === 0;
 }
 
 function renderState(state) {
-  renderBlurredItems(state.blurredItems);
+  if (state.selectedItems) renderSelectedItems(state.selectedItems);
   count.hidden = false;
   count.textContent = state.total === 1 ? chrome.i18n.getMessage('oneItemBlurred') :
     chrome.i18n.getMessage('itemsBlurred', String(state.total));
@@ -140,6 +141,16 @@ fieldList.addEventListener('change', ({ target }) => {
     if (!state.error) field.masked = enabled;
   }, () => {
     target.checked = field.masked;
+  });
+});
+
+blurredItemList.addEventListener('change', ({ target }) => {
+  if (!target.matches('input[data-id]')) return;
+  const enabled = target.checked;
+  runCommand('set-item', { id: Number(target.dataset.id), enabled }, state => {
+    if (!state.error) target.defaultChecked = enabled;
+  }, () => {
+    target.checked = target.defaultChecked;
   });
 });
 
