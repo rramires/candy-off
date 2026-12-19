@@ -6,7 +6,7 @@ Extensão para o Google Chrome que reúne, no mesmo painel, o desfoque de campos
 
 A interface usa português do Brasil quando o Chrome está em pt-BR. O inglês é o idioma padrão para as demais configurações do navegador.
 
-![Painel da Candy Off em português do Brasil com caixas de seleção e controle de intensidade](docs/images/candy-off-pt-BR.png)
+![Painel da Candy Off em português do Brasil com uma página lembrada e a lista Páginas salvas](docs/images/candy-off-pt-BR.png)
 
 ## Instalação
 
@@ -19,10 +19,19 @@ A interface usa português do Brasil quando o Chrome está em pt-BR. O inglês �
 
 - Abra o painel na aba que vai gravar. Em **Campos de formulário**, procure os campos pelo nome e marque os que quer desfocar. A lista começa desmarcada em cada página nova. Use **Atualizar lista** se a página carregar campos adicionais.
 - Use **Selecionar na página** para desfocar outros elementos, como cards, imagens ou blocos de texto. Passe o mouse para ver o contorno e clique para adicionar um elemento. Use **Alt + ↑** para subir para o elemento pai, ou **Alt + ↓** para voltar. Os elementos selecionados aparecem abaixo de **Selecionar na página**, identificados pelo nome ou ID quando disponível. Marque ou desmarque a caixa para ligar ou desligar o desfoque. Para retirar o item da lista, clique nele novamente com **Selecionar na página**.
-- Ajuste a **Intensidade do desfoque** com o controle deslizante. Ele vai de 1 a 10 px e afeta campos e outros elementos selecionados. Cada página começa com 4 px.
-- Clique em **Concluir configuração** no painel, em **Concluir** na página ou pressione **Esc** na página. Os contornos somem e o desfoque continua aplicado enquanto você digita ou interage. Use **Limpar tudo** para desativar todos os desfoques e manter os elementos selecionados na lista.
+- Ajuste a **Intensidade do desfoque** com o controle deslizante. Ele vai de 1 a 10 px e afeta campos e outros elementos selecionados. Uma página sem configuração salva começa com 4 px.
+- Clique em **Concluir configuração** no painel, em **Concluir** na página ou pressione **Esc** na página. Os contornos somem e o desfoque continua aplicado enquanto você digita ou interage. Use **Limpar tudo** para desativar todos os desfoques da página atual. Os elementos selecionados ficam na lista enquanto a página estiver aberta.
 
-O desfoque é visual, na página principal da aba atual. Recarregar ou navegar para outro documento reinicia a seleção. Elementos dentro de iframes, componentes com DOM encapsulado e interfaces nativas do navegador, como as sugestões de preenchimento automático, ficam fora do alcance do desfoque. A extensão não lê nem grava os valores digitados e não envia dados para fora do navegador.
+O desfoque é visual, na página principal da aba atual. Recarregar ou navegar reinicia as seleções que não foram salvas. Elementos dentro de iframes, componentes com DOM encapsulado e interfaces nativas do navegador, como as sugestões de preenchimento automático, ficam fora do alcance do desfoque. A extensão não lê nem grava os valores digitados e não envia dados para fora do navegador.
+
+## Lembrar páginas para a gravação
+
+1. Abra o painel em uma página que vai gravar e clique em **Lembrar esta página**. O Chrome pede acesso ao site na primeira vez.
+2. Durante o ensaio, escolha os campos e elementos e ajuste a intensidade. A Candy Off salva as alterações localmente. Ao recarregar ou voltar à mesma URL, o desfoque é reaplicado à medida que os elementos aparecem, com os contornos de edição ocultos.
+3. Abra o painel antes de gravar para conferir se algum elemento salvo ficou pendente. **Atualizar lista** atualiza os campos e as seleções pendentes.
+4. No final, use **Limpar tudo** para retirar o desfoque e esquecer a página atual. Em **Páginas salvas**, remova URLs individuais ou clique em **Limpar todas as páginas salvas** para esquecer todas e retirar o desfoque das abas abertas.
+
+A Candy Off distingue páginas pela origem, pelo caminho e pela consulta da URL. Fragmentos de rota iniciados por `#/` ou `#!/` também distinguem páginas. A extensão guarda a URL, os seletores e rótulos dos elementos, o estado das caixas e a intensidade no perfil do navegador.
 
 ## Espelhamento do Google Meet
 

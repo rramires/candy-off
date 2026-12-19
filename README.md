@@ -6,7 +6,7 @@ Candy Off is a Google Chrome extension that brings page blurring and Google Meet
 
 The interface uses Brazilian Portuguese when Chrome is set to pt-BR. English is the default for all other browser locales.
 
-![Candy Off popup in English with blur checkboxes and the strength slider](docs/images/candy-off-en.png)
+![Candy Off popup in English showing a remembered page and the Saved pages list](docs/images/candy-off-en.png)
 
 ## Installation
 
@@ -19,10 +19,19 @@ The interface uses Brazilian Portuguese when Chrome is set to pt-BR. English is 
 
 - Open the popup on the tab you plan to record. Under **Form fields**, search for fields and check the ones you want to blur. The list starts unchecked on each new page. Use **Refresh list** if the page loads more fields.
 - Use **Select on page** to blur other elements such as cards, images, or blocks of text. Hover over an element to see its outline and click to add it. Press **Alt + ↑** to move to the parent element or **Alt + ↓** to move back. Selected elements appear below **Select on page**, with their name or ID when available. Check or uncheck an item to turn its blur on or off. To remove the item from the list, click it again with **Select on page**.
-- Use the **Blur strength** slider to set the radius from 1 to 10 px. It applies to both form fields and other selected elements. Each page starts at 4 px.
-- Click **Finish setup** in the popup or **Done** on the page, or press **Esc** on the page. The outlines disappear and the blur stays in effect while you type or interact. Use **Clear all** to turn off every blur and keep selected elements in the list.
+- Use the **Blur strength** slider to set the radius from 1 to 10 px. It applies to both form fields and other selected elements. An unsaved page starts at 4 px.
+- Click **Finish setup** in the popup or **Done** on the page, or press **Esc** on the page. The outlines disappear and the blur stays in effect while you type or interact. Use **Clear all** to turn off every blur on the current page. Selected elements stay in the list while the page is open.
 
-Blur is a visual effect on the main page of the current tab. Reloading the page or navigating to another document resets the selection. The effect does not reach into iframes, encapsulated component DOM, or browser UI such as autofill suggestions. The extension does not read or store the values you type and does not send data outside the browser.
+Blur is a visual effect on the main page of the current tab. Unsaved selections reset on reload or navigation. The effect does not reach into iframes, encapsulated component DOM, or browser UI such as autofill suggestions. The extension does not read or store the values you type and does not send data outside the browser.
+
+## Remember pages for a recording
+
+1. Open the popup on a page you plan to record and choose **Remember this page**. Chrome asks for access to that site the first time.
+2. Select the fields and elements during your rehearsal and adjust the blur strength. Candy Off saves the changes locally. After a reload or when you return to the same URL, the blur is reapplied as the elements appear, with the setup outlines hidden.
+3. Open the popup before recording to check for saved elements that could not be found. **Refresh list** updates the fields and missing selections.
+4. At the end, use **Clear all** to remove the blur and forget the current page. Under **Saved pages**, remove individual URLs or choose **Clear all saved pages** to forget all saved pages and clear their blur in open tabs.
+
+Saved pages are matched by origin, path, and query string. Route fragments starting with `#/` or `#!/` also distinguish pages. Candy Off stores the URL, element selectors and labels, checkbox states, and blur strength in the browser profile.
 
 ## Google Meet mirroring
 
