@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Candy Off",
   "version": "0.1.2",
-  "default_locale": "pt_BR",
+  "default_locale": "en",
   "description": "__MSG_extensionDescription__",
   "permissions": [
     "activeTab",
