@@ -1,31 +1,33 @@
 # Candy Off
 
-Extensão para o Google Chrome que reúne, no mesmo painel, o desfoque de campos e elementos da página e o controle de espelhamento no Google Meet. Feita em HTML, CSS e JavaScript puros, sem dependências em tempo de execução.
+This README is also available in [Brazilian Portuguese](README_pt-BR.md).
 
-A interface acompanha o idioma do Chrome. Está disponível em português do Brasil e inglês, com português do Brasil como idioma padrão para os demais idiomas do navegador.
+Candy Off is a Google Chrome extension that brings page blurring and Google Meet mirroring together in one popup. It uses plain HTML, CSS, and JavaScript and has no runtime dependencies.
 
-## Instalação
+The interface uses Brazilian Portuguese when Chrome is set to pt-BR. English is the default for all other browser locales.
 
-1. Baixe e extraia o ZIP do Chrome em [Releases](https://github.com/rramires/candy-off/releases). Se clonou o repositório, use a pasta `extension/`.
-2. No Chrome, abra `chrome://extensions` e ative **Modo do desenvolvedor**.
-3. Clique em **Carregar sem compactação** e selecione a pasta que contém o arquivo `manifest.json`.
-4. Abra o menu de extensões do Chrome e fixe **Candy Off** na barra de ferramentas para acessar o painel.
+## Installation
 
-## Desfoque para gravações
+1. Download and extract the Chrome ZIP from [Releases](https://github.com/rramires/candy-off/releases). If you cloned the repository, use the `extension/` folder.
+2. Open `chrome://extensions` and enable **Developer mode**.
+3. Click **Load unpacked** and select the folder containing `manifest.json`.
+4. Open Chrome's extensions menu and pin **Candy Off** to the toolbar for easy access.
 
-- Abra o painel na aba que vai gravar. Em **Campos de formulário**, procure os campos pelo nome e marque os que quer desfocar. A lista começa desmarcada em cada página nova. Use **Atualizar lista** se a página carregar campos adicionais.
-- Use **Selecionar na página** para desfocar outros elementos, como cards, imagens ou blocos de texto. Passe o mouse para ver o contorno e clique para adicionar um elemento. Use **Alt + ↑** para subir para o elemento pai, ou **Alt + ↓** para voltar. Os elementos selecionados aparecem abaixo de **Selecionar na página**, identificados pelo nome ou ID quando disponível. Marque ou desmarque a caixa para ligar ou desligar o desfoque. Para retirar o item da lista, clique nele novamente com **Selecionar na página**.
-- Ajuste a **Intensidade do desfoque** com o controle deslizante. Ele vai de 1 a 14 px, afeta campos e outros elementos selecionados e volta ao máximo quando a página é recarregada.
-- Clique em **Concluir configuração** no painel, em **Concluir** na página ou pressione **Esc** na página. Os contornos somem e o desfoque continua aplicado enquanto você digita ou interage. Use **Limpar tudo** para desativar todos os desfoques e manter os elementos selecionados na lista.
+## Blurring content for recordings
 
-O desfoque é visual, na página principal da aba atual. Recarregar ou navegar para outro documento reinicia a seleção. Elementos dentro de iframes, componentes com DOM encapsulado e interfaces nativas do navegador, como as sugestões de preenchimento automático, ficam fora do alcance do desfoque. A extensão não lê nem grava os valores digitados e não envia dados para fora do navegador.
+- Open the popup on the tab you plan to record. Under **Form fields**, search for fields and check the ones you want to blur. The list starts unchecked on each new page. Use **Refresh list** if the page loads more fields.
+- Use **Select on page** to blur other elements such as cards, images, or blocks of text. Hover over an element to see its outline and click to add it. Press **Alt + ↑** to move to the parent element or **Alt + ↓** to move back. Selected elements appear below **Select on page**, with their name or ID when available. Check or uncheck an item to turn its blur on or off. To remove the item from the list, click it again with **Select on page**.
+- Use the **Blur strength** slider to set the radius from 1 to 14 px. It applies to both form fields and other selected elements. Reloading the page restores the maximum.
+- Click **Finish setup** in the popup or **Done** on the page, or press **Esc** on the page. The outlines disappear and the blur stays in effect while you type or interact. Use **Clear all** to turn off every blur and keep selected elements in the list.
 
-## Espelhamento do Google Meet
+Blur is a visual effect on the main page of the current tab. Reloading the page or navigating to another document resets the selection. The effect does not reach into iframes, encapsulated component DOM, or browser UI such as autofill suggestions. The extension does not read or store the values you type and does not send data outside the browser.
 
-Na aba do Meet, marque ou desmarque **Espelhar vídeos**. O controle altera a orientação dos vídeos exibidos na página, inclusive quando a própria aba ou janela do Meet entra na captura. O fluxo da câmera enviado pelo Meet segue como antes. A preferência fica salva localmente.
+## Google Meet mirroring
 
-## Licenças
+In the Meet tab, use **Mirror videos** to change the orientation of the videos displayed on the page. The change also appears if you capture that Meet tab or window. Meet continues sending the same camera stream. Your preference is saved locally.
 
-O código da extensão está sob a [licença MIT](LICENSE).
+## Licenses
 
-A marca e o botão de seleção usam ícones do Lucide sob a licença ISC. [Candy Off](https://lucide.dev/icons/candy-off) · [Square Dashed Mouse Pointer](https://lucide.dev/icons/square-dashed-mouse-pointer) · [Licença incluída no pacote](extension/icons/LICENSE.txt).
+The extension code is available under the [MIT License](LICENSE).
+
+The brand and page picker use Lucide icons under the ISC License. [Candy Off](https://lucide.dev/icons/candy-off) · [Square Dashed Mouse Pointer](https://lucide.dev/icons/square-dashed-mouse-pointer) · [Bundled license](extension/icons/LICENSE.txt).
