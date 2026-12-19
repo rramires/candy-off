@@ -2,7 +2,7 @@
   if (globalThis.hideElementsPage) return;
 
   const blurAttribute = 'data-hide-elements-blur';
-  const maxBlurStrength = 14;
+  const maxBlurStrength = 10;
   const editableSelector = 'input, textarea, [contenteditable]';
   const textInputTypes = new Set(['text', 'search', 'email', 'tel', 'url', 'password', 'number']);
   const masks = new Map();
@@ -10,7 +10,7 @@
   let listedFields = new Map();
   let nextFieldId = 0;
   let nextItemId = 0;
-  let blurStrength = maxBlurStrength;
+  let blurStrength = 4;
   let editor;
   let picker;
   let frameRequest = 0;

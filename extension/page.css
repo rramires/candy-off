@@ -1,5 +1,5 @@
 [data-hide-elements-blur] {
-  filter: blur(var(--candy-off-blur-radius, 14px)) !important;
+  filter: blur(var(--candy-off-blur-radius, 4px)) !important;
 }
 
 :root[data-hide-elements-picking],
