@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Candy Off</title>
   <link rel="stylesheet" href="popup.css">
+  <script src="saved-pages.js"></script>
   <script src="popup.js" type="module"></script>
 </head>
 <body>
@@ -21,6 +22,11 @@
       </div>
       <p class="hint" id="page-message" role="status" data-i18n="connectingToPage"></p>
       <div id="blur-controls" hidden>
+        <button id="remember-page" type="button" class="text-button remember-button" data-i18n="rememberPage" hidden></button>
+        <div id="missing-selections" class="hint missing-selections" role="status" hidden>
+          <p data-i18n="missingSelections"></p>
+          <ul id="missing-elements"></ul>
+        </div>
         <button type="button" class="pick-button" id="pick">
           <span class="pick-icon" aria-hidden="true"></span>
           <span data-i18n="pickElement"></span>
@@ -46,6 +52,13 @@
         </div>
       </div>
     </section>
+
+    <details class="surface saved-pages" id="saved-pages">
+      <summary data-i18n="savedPages"></summary>
+      <p id="no-saved-pages" class="hint" data-i18n="noSavedPages"></p>
+      <ul id="saved-page-list" class="panel-list" hidden></ul>
+      <button id="clear-saved-pages" class="text-button" type="button" data-i18n="clearSavedPages" hidden></button>
+    </details>
 
     <section class="surface" id="meet-section" aria-labelledby="meet-heading">
       <h2 id="meet-heading">Google Meet</h2>

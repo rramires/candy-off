@@ -282,6 +282,55 @@ button:disabled {
   background: var(--accent-hover);
 }
 
+.remember-button {
+  margin-top: 6px;
+  margin-left: -5px;
+}
+
+.remember-button:disabled {
+  opacity: 1;
+  color: var(--muted);
+}
+
+.missing-selections {
+  padding: 7px 8px;
+  border-radius: 6px;
+  background: var(--background);
+}
+
+.missing-selections ul {
+  max-height: 75px;
+  overflow-y: auto;
+  padding-left: 18px;
+  margin: 3px 0 0;
+}
+
+.saved-pages summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saved-page {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 12px;
+}
+
+.saved-page span {
+  overflow-wrap: anywhere;
+}
+
+.saved-page button {
+  flex: none;
+}
+
+#clear-saved-pages {
+  margin-top: 6px;
+}
+
 .pick-button {
   display: flex;
   align-items: center;

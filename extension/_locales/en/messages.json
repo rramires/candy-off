@@ -119,5 +119,46 @@
   },
   "pickerDone": {
     "message": "Done"
+  },
+  "rememberPage": {
+    "message": "Remember this page"
+  },
+  "pageRemembered": {
+    "message": "Page remembered"
+  },
+  "savedPages": {
+    "message": "Saved pages"
+  },
+  "noSavedPages": {
+    "message": "No pages saved."
+  },
+  "clearSavedPages": {
+    "message": "Clear all saved pages"
+  },
+  "removeSavedPage": {
+    "message": "Remove"
+  },
+  "removeSavedPageLabel": {
+    "message": "Remove saved settings for $URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1"
+      }
+    }
+  },
+  "missingSelections": {
+    "message": "Saved elements still missing on this page"
+  },
+  "siteAccessNeeded": {
+    "message": "Allow access to this site to remember this page."
+  },
+  "savedPagesLoadError": {
+    "message": "Could not load saved pages."
+  },
+  "savedPageWriteError": {
+    "message": "Could not update the saved settings."
+  },
+  "restoreError": {
+    "message": "Could not reapply the saved blur on this page."
   }
 }

@@ -119,5 +119,46 @@
   },
   "pickerDone": {
     "message": "Concluir"
+  },
+  "rememberPage": {
+    "message": "Lembrar esta página"
+  },
+  "pageRemembered": {
+    "message": "Página salva"
+  },
+  "savedPages": {
+    "message": "Páginas salvas"
+  },
+  "noSavedPages": {
+    "message": "Nenhuma página salva."
+  },
+  "clearSavedPages": {
+    "message": "Limpar todas as páginas salvas"
+  },
+  "removeSavedPage": {
+    "message": "Remover"
+  },
+  "removeSavedPageLabel": {
+    "message": "Remover configuração salva de $URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1"
+      }
+    }
+  },
+  "missingSelections": {
+    "message": "Elementos salvos ainda não encontrados nesta página"
+  },
+  "siteAccessNeeded": {
+    "message": "Permita o acesso a este site para salvar a página."
+  },
+  "savedPagesLoadError": {
+    "message": "Não foi possível carregar as páginas salvas."
+  },
+  "savedPageWriteError": {
+    "message": "Não foi possível atualizar as configurações salvas."
+  },
+  "restoreError": {
+    "message": "Não foi possível reaplicar o desfoque salvo nesta página."
   }
 }

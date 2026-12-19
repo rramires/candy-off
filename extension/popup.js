@@ -1,3 +1,4 @@
+const { pageUrl, storageKey, read } = candyOffSavedPages;
 const mirror = document.querySelector('#mirror');
 const mirrorHint = document.querySelector('#mirror-hint');
 const errorMessage = document.querySelector('#error');
@@ -13,6 +14,13 @@ const fieldList = document.querySelector('#fields');
 const emptyFields = document.querySelector('#empty-fields');
 const finish = document.querySelector('#finish');
 const clear = document.querySelector('#clear');
+const remember = document.querySelector('#remember-page');
+const missingSelections = document.querySelector('#missing-selections');
+const missingElements = document.querySelector('#missing-elements');
+const savedPages = document.querySelector('#saved-pages');
+const savedPageList = document.querySelector('#saved-page-list');
+const noSavedPages = document.querySelector('#no-saved-pages');
+const clearSavedPages = document.querySelector('#clear-saved-pages');
 
 document.documentElement.lang = chrome.i18n.getMessage('documentLanguage');
 for (const element of document.querySelectorAll('[data-i18n]')) {
@@ -63,8 +71,7 @@ async function connectToPage() {
     return await send('list');
   } catch {
     const target = { tabId: tab.id };
-    await chrome.scripting.insertCSS({ target, files: ['page.css'], origin: 'USER' });
-    await chrome.scripting.executeScript({ target, files: ['page.js'] });
+    await chrome.scripting.executeScript({ target, files: ['saved-pages.js', 'page.js'] });
     return send('list');
   }
 }
@@ -113,7 +120,16 @@ function renderState(state) {
     chrome.i18n.getMessage('itemsBlurred', String(state.total));
   if (count.textContent !== blurCount) count.textContent = blurCount;
   finish.disabled = !state.editing;
-  clear.disabled = !state.total;
+  clear.disabled = !state.total && !state.remembered && !state.missing.length;
+  remember.hidden = !state.canRemember;
+  remember.disabled = state.remembered;
+  remember.textContent = chrome.i18n.getMessage(state.remembered ? 'pageRemembered' : 'rememberPage');
+  missingSelections.hidden = !state.missing.length;
+  missingElements.replaceChildren(...state.missing.map(name => {
+    const item = document.createElement('li');
+    item.textContent = name;
+    return item;
+  }));
   if (state.fields) {
     fields = state.fields;
     renderFields();
@@ -132,6 +148,7 @@ function runCommand(action, data, onSuccess, onFailure) {
       showError(chrome.i18n.getMessage('connectionChanged'));
     }
   });
+  return commands;
 }
 
 search.addEventListener('input', renderFields);
@@ -171,6 +188,74 @@ document.querySelector('#refresh-fields').addEventListener('click', () => runCom
 document.querySelector('#pick').addEventListener('click', () => runCommand('pick', undefined, () => window.close()));
 finish.addEventListener('click', () => runCommand('finish', undefined, () => window.close()));
 clear.addEventListener('click', () => runCommand('clear'));
+
+remember.addEventListener('click', async () => {
+  const url = pageUrl(tab?.url);
+  if (!url) return;
+  remember.disabled = true;
+  try {
+    const result = await chrome.runtime.sendMessage({
+      source: 'candy-off-saved-pages',
+      action: 'request-remember',
+      tabId: tab.id,
+      url,
+    });
+    if (!result?.ok) throw new Error('Could not remember the page');
+    if (result.granted) {
+      renderState(result.state);
+    } else {
+      remember.disabled = false;
+      showError(chrome.i18n.getMessage('siteAccessNeeded'));
+    }
+  } catch {
+    remember.disabled = false;
+    showError(chrome.i18n.getMessage('savedPageWriteError'));
+  }
+});
+
+function renderSavedPages(pages) {
+  const urls = Object.keys(pages).sort();
+  savedPageList.replaceChildren(...urls.map(url => {
+    const item = document.createElement('li');
+    item.className = 'saved-page';
+    const address = document.createElement('span');
+    address.textContent = url;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'text-button';
+    remove.textContent = chrome.i18n.getMessage('removeSavedPage');
+    remove.setAttribute('aria-label', chrome.i18n.getMessage('removeSavedPageLabel', url));
+    remove.addEventListener('click', () => removeSavedPages('forget', url));
+    item.append(address, remove);
+    return item;
+  }));
+  savedPageList.hidden = !urls.length;
+  clearSavedPages.hidden = !urls.length;
+  noSavedPages.hidden = Boolean(urls.length);
+}
+
+async function removeSavedPages(action, url) {
+  try {
+    const result = await chrome.runtime.sendMessage({ source: 'candy-off-saved-pages', action, url });
+    if (!result?.ok) throw new Error('Saved pages command failed');
+    if (!blurControls.hidden) await runCommand('list');
+  } catch {
+    showError(chrome.i18n.getMessage('savedPageWriteError'));
+  }
+}
+
+savedPages.addEventListener('toggle', async () => {
+  if (!savedPages.open) return;
+  try {
+    renderSavedPages(await read());
+  } catch {
+    showError(chrome.i18n.getMessage('savedPagesLoadError'));
+  }
+});
+clearSavedPages.addEventListener('click', () => removeSavedPages('forget-all'));
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes[storageKey]) renderSavedPages(changes[storageKey].newValue ?? {});
+});
 
 try {
   const state = await connectToPage();

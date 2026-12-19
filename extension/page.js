@@ -1,16 +1,27 @@
 (() => {
   if (globalThis.hideElementsPage) return;
 
+  const { pageUrl, storageKey, read } = candyOffSavedPages;
+  const writer = crypto.getRandomValues(new Uint32Array(4)).join('-');
   const blurAttribute = 'data-hide-elements-blur';
+  const defaultBlurStrength = 4;
   const maxBlurStrength = 10;
+  const identifierAttributes = ['id', 'data-testid', 'data-test', 'data-cy', 'name'];
   const editableSelector = 'input, textarea, [contenteditable]';
   const textInputTypes = new Set(['text', 'search', 'email', 'tel', 'url', 'password', 'number']);
   const masks = new Map();
+  const missingMasks = new Set();
   const fieldIds = new WeakMap();
   let listedFields = new Map();
   let nextFieldId = 0;
   let nextItemId = 0;
-  let blurStrength = 4;
+  let blurStrength = defaultBlurStrength;
+  let currentUrl;
+  let routeVersion = 0;
+  let routeReady = Promise.resolve();
+  let stylesReady;
+  let remembered = false;
+  let persistenceError = '';
   let editor;
   let picker;
   let frameRequest = 0;
@@ -29,7 +40,7 @@
     return width > 0 && height > 0 && getComputedStyle(element).visibility === 'visible';
   }
 
-  function describeField(element, index) {
+  function fieldLabel(element) {
     const referencedLabels = (element.getAttribute('aria-labelledby') || '')
       .split(/\s+/)
       .map(id => document.getElementById(id)?.textContent || '')
@@ -39,7 +50,7 @@
       element.getAttribute('placeholder'), element.getAttribute('name'), element.id]
       .map(text => text?.replace(/\s+/g, ' ').trim())
       .find(Boolean);
-    return (label || chrome.i18n.getMessage('unnamedField', String(index + 1))).slice(0, 110);
+    return label?.slice(0, 110) ?? '';
   }
 
   function listFields() {
@@ -53,63 +64,104 @@
         if (masks.has(element)) masks.get(element).fieldId = id;
         return {
           id,
-          label: describeField(element, index),
+          label: fieldLabel(element) || chrome.i18n.getMessage('unnamedField', String(index + 1)),
           masked: masks.get(element)?.enabled === true,
         };
       });
   }
 
-  function pageKey() {
-    return location.pathname + location.search + location.hash;
+  function elementName(element) {
+    return (element.getAttribute('name')?.trim() || element.id.trim()).slice(0, 110);
   }
 
   function uniqueSelector(element) {
-    if (element.id) {
-      const selector = '#' + CSS.escape(element.id);
-      if (document.querySelectorAll(selector).length === 1) return selector;
-    }
-    const name = element.getAttribute('name');
-    if (name && isEditable(element)) {
-      const selector = `${element.localName}[name="${CSS.escape(name)}"]`;
-      if (document.querySelectorAll(selector).length === 1) return selector;
+    for (const attribute of identifierAttributes) {
+      const value = element.getAttribute(attribute);
+      if (!value) continue;
+      const selector = attribute === 'id' ? '#' + CSS.escape(value) :
+        `${CSS.escape(element.localName)}[${attribute}="${CSS.escape(value)}"]`;
+      const matches = document.querySelectorAll(selector);
+      if (matches.length === 1 && matches[0] === element) return selector;
     }
     return null;
   }
 
-  const observer = new MutationObserver(() => {
+  function locateElement(element) {
+    const direct = uniqueSelector(element);
+    if (direct) return { selector: direct, structural: false };
+
+    const path = [];
+    for (let node = element; node?.parentElement; node = node.parentElement) {
+      const anchor = node === document.body ? 'body' : uniqueSelector(node);
+      if (anchor) return { selector: [anchor, ...path].join(' > '), structural: true };
+      let position = 1;
+      for (let sibling = node.previousElementSibling; sibling; sibling = sibling.previousElementSibling) {
+        if (sibling.localName === node.localName) position++;
+      }
+      path.unshift(`${CSS.escape(node.localName)}:nth-of-type(${position})`);
+    }
+    return { selector: ['html', ...path].join(' > '), structural: true };
+  }
+
+  function findElement(mask) {
+    const matches = document.querySelectorAll(mask.selector);
+    const element = matches.length === 1 ? matches[0] : null;
+    if (!element || element.localName !== mask.tag ||
+        (element instanceof HTMLInputElement ? element.type : '') !== mask.inputType) return null;
+    const label = mask.itemId ? elementName(element) : fieldLabel(element);
+    return mask.structural && mask.label && mask.label !== label ? null : element;
+  }
+
+  function setMaskEnabled(mask, enabled) {
+    mask.enabled = enabled;
+    mask.element?.toggleAttribute(blurAttribute, enabled);
+    if (!enabled) {
+      mask.outline?.remove();
+      delete mask.outline;
+    }
+  }
+
+  function bindMask(element, mask) {
+    mask.element = element;
+    if (mask.fieldId) {
+      fieldIds.set(element, mask.fieldId);
+      listedFields.set(mask.fieldId, element);
+    }
+    masks.set(element, mask);
+    setMaskEnabled(mask, mask.enabled);
+  }
+
+  function reconcileMasks() {
     for (const [element, mask] of masks) {
       if (element.isConnected) {
         element.toggleAttribute(blurAttribute, mask.enabled);
         continue;
       }
-      if (!mask.selector || mask.page !== pageKey()) continue;
-      const matches = document.querySelectorAll(mask.selector);
-      const replacement = matches.length === 1 ? matches[0] : null;
-      if (!replacement || replacement.localName !== element.localName ||
-          replacement.getAttribute('type') !== element.getAttribute('type')) continue;
       element.removeAttribute(blurAttribute);
-      masks.delete(element);
-      if (masks.has(replacement)) {
-        mask.outline?.remove();
-        continue;
-      }
-      mask.element = replacement;
-      if (mask.fieldId) {
-        fieldIds.set(replacement, mask.fieldId);
-        listedFields.set(mask.fieldId, replacement);
-      }
-      replacement.toggleAttribute(blurAttribute, mask.enabled);
-      masks.set(replacement, mask);
-    }
-  });
-
-  function setMaskEnabled(mask, enabled) {
-    mask.enabled = enabled;
-    mask.element.toggleAttribute(blurAttribute, enabled);
-    if (!enabled) {
       mask.outline?.remove();
       delete mask.outline;
+      delete mask.element;
+      masks.delete(element);
+      missingMasks.add(mask);
     }
+    for (const mask of missingMasks) {
+      const element = findElement(mask);
+      if (!element || masks.has(element)) continue;
+      applyStrength();
+      bindMask(element, mask);
+      missingMasks.delete(mask);
+    }
+  }
+
+  const observer = new MutationObserver(reconcileMasks);
+
+  function observeMasks() {
+    observer.observe(document, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: [...identifierAttributes, 'type', 'aria-label', 'placeholder', blurAttribute],
+    });
   }
 
   function addMask(element) {
@@ -119,23 +171,16 @@
       return;
     }
     const isField = element.matches('input, textarea, select') || isEditable(element);
-    const mask = {
-      element,
-      selector: uniqueSelector(element),
-      page: pageKey(),
+    bindMask(element, {
+      ...locateElement(element),
+      tag: element.localName,
+      inputType: element instanceof HTMLInputElement ? element.type : '',
+      label: isField ? fieldLabel(element) : elementName(element),
       fieldId: fieldIds.get(element),
       itemId: isField ? null : ++nextItemId,
-    };
-    masks.set(element, mask);
-    setMaskEnabled(mask, true);
-    if (masks.size === 1) {
-      observer.observe(document.documentElement, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter: [blurAttribute],
-      });
-    }
+      enabled: true,
+    });
+    observeMasks();
   }
 
   function removeMask(element) {
@@ -143,7 +188,7 @@
     if (!mask) return;
     setMaskEnabled(mask, false);
     masks.delete(element);
-    if (!masks.size) observer.disconnect();
+    if (!masks.size && !missingMasks.size) observer.disconnect();
   }
 
   function createEditor() {
@@ -253,10 +298,20 @@
   }
 
   function clearMasks() {
+    missingMasks.clear();
     for (const [element, mask] of masks) {
       if (mask.itemId) setMaskEnabled(mask, false);
       else removeMask(element);
     }
+    if (!masks.size) observer.disconnect();
+    finishEditing();
+  }
+
+  function resetMasks() {
+    missingMasks.clear();
+    for (const element of masks.keys()) removeMask(element);
+    observer.disconnect();
+    listedFields.clear();
     finishEditing();
   }
 
@@ -266,14 +321,22 @@
       .sort((left, right) => left.itemId - right.itemId)
       .map(({ itemId, element, enabled }) => ({
         id: itemId,
-        name: element.getAttribute('name')?.trim() || element.id.trim(),
+        name: elementName(element),
         masked: enabled,
       }));
   }
 
   function state() {
-    const total = [...masks.values()].filter(mask => mask.enabled).length;
-    return { total, editing: Boolean(editor) };
+    const total = [...masks.values()].filter(mask => mask.enabled && mask.element.isConnected).length;
+    return {
+      total,
+      editing: Boolean(editor),
+      remembered,
+      canRemember: Boolean(currentUrl),
+      missing: [...missingMasks].filter(mask => mask.enabled).map((mask, index) =>
+        mask.label || chrome.i18n.getMessage(mask.itemId ? 'unnamedItem' : 'unnamedField', String(mask.itemId ?? index + 1))),
+      error: persistenceError,
+    };
   }
 
   function pageState() {
@@ -314,9 +377,93 @@
   function setBlurStrength({ level }) {
     if (Number.isInteger(level) && level >= 1 && level <= maxBlurStrength) {
       blurStrength = level;
-      document.documentElement.style.setProperty('--candy-off-blur-radius', `${level}px`, 'important');
+      applyStrength();
     }
     return state();
+  }
+
+  function applyStrength() {
+    const style = document.documentElement?.style;
+    if (!style) return;
+    if (blurStrength === defaultBlurStrength) style.removeProperty('--candy-off-blur-radius');
+    else style.setProperty('--candy-off-blur-radius', `${blurStrength}px`, 'important');
+  }
+
+  async function savedPagesCommand(action, data) {
+    const reply = await chrome.runtime.sendMessage({ source: 'candy-off-saved-pages', action, ...data });
+    if (!reply?.ok) throw new Error('Saved pages command failed');
+    return reply;
+  }
+
+  function ensureStyles() {
+    stylesReady ??= savedPagesCommand('styles').catch(error => {
+      stylesReady = undefined;
+      throw error;
+    });
+    return stylesReady;
+  }
+
+  function useProfile(profile) {
+    resetMasks();
+    remembered = Boolean(profile);
+    persistenceError = '';
+    blurStrength = profile?.blurStrength ?? defaultBlurStrength;
+    applyStrength();
+    if (!profile) return;
+    for (const record of profile.masks) {
+      const mask = { ...record };
+      nextItemId = Math.max(nextItemId, mask.itemId ?? 0);
+      missingMasks.add(mask);
+    }
+    reconcileMasks();
+    if (masks.size || missingMasks.size) observeMasks();
+    void ensureStyles().catch(() => {
+      persistenceError = chrome.i18n.getMessage('restoreError');
+    });
+  }
+
+  function refreshLocation() {
+    const url = pageUrl(location.href);
+    if (url === currentUrl) return routeReady;
+    currentUrl = url;
+    const version = ++routeVersion;
+    useProfile(null);
+    routeReady = url ? read().then(pages => {
+      if (version === routeVersion && pages[url]) useProfile(pages[url]);
+    }).catch(() => {
+      if (version === routeVersion) persistenceError = chrome.i18n.getMessage('savedPagesLoadError');
+    }) : Promise.resolve();
+    return routeReady;
+  }
+
+  function snapshot() {
+    return {
+      writer,
+      blurStrength,
+      masks: [...masks.values(), ...missingMasks].map(mask => ({
+        selector: mask.selector,
+        structural: mask.structural,
+        tag: mask.tag,
+        inputType: mask.inputType,
+        label: mask.label,
+        itemId: mask.itemId,
+        enabled: mask.enabled,
+      })),
+    };
+  }
+
+  async function storeProfile(action) {
+    if (!currentUrl) return;
+    const url = currentUrl;
+    const reply = await savedPagesCommand(action, { url, config: snapshot() });
+    if (url === currentUrl) {
+      remembered = reply.remembered;
+      persistenceError = '';
+    }
+  }
+
+  function reportSaveError() {
+    persistenceError = chrome.i18n.getMessage('savedPageWriteError');
   }
 
   function getPointedElement(event) {
@@ -352,6 +499,7 @@
     if (!element?.isConnected) return;
     if (masks.has(element)) removeMask(element);
     else addMask(element);
+    if (remembered) void storeProfile('save').catch(reportSaveError);
   }
 
   function startPicking() {
@@ -398,35 +546,77 @@
     }
   }
 
-  globalThis.hideElementsPage = true;
-  window.addEventListener('keydown', onEditorKey, true);
-  chrome.runtime.onMessage.addListener((message, sender, respond) => {
-    if (sender.id !== chrome.runtime.id || message?.source !== 'hide-elements') return;
+  async function handleCommand(message) {
+    await refreshLocation();
+    if (message.action !== 'list') persistenceError = '';
+    let result;
     switch (message.action) {
       case 'list':
-        respond(pageState());
-        break;
+        await ensureStyles();
+        reconcileMasks();
+        return pageState();
+      case 'remember':
+        if (message.url !== currentUrl) return { ...pageState(), error: chrome.i18n.getMessage('connectionChanged') };
+        await storeProfile('remember');
+        return pageState();
       case 'set-field':
-        respond(setField(message));
+        result = setField(message);
         break;
       case 'set-item':
-        respond(setItem(message));
+        result = setItem(message);
         break;
       case 'set-strength':
-        respond(setBlurStrength(message));
+        result = setBlurStrength(message);
         break;
       case 'pick':
         startPicking();
-        respond(state());
-        break;
+        return state();
       case 'finish':
         finishEditing();
-        respond(state());
-        break;
+        return state();
       case 'clear':
+        if (remembered) await savedPagesCommand('forget', { url: currentUrl });
+        remembered = false;
         clearMasks();
-        respond(pageState());
-        break;
+        return pageState();
+      default:
+        return state();
     }
+    if (remembered && !result.error) await storeProfile('save');
+    return result;
+  }
+
+  globalThis.hideElementsPage = true;
+  void refreshLocation();
+  window.addEventListener('keydown', onEditorKey, true);
+  window.navigation?.addEventListener('currententrychange', refreshLocation);
+  window.addEventListener('popstate', refreshLocation);
+  window.addEventListener('hashchange', refreshLocation);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      currentUrl = undefined;
+      void refreshLocation();
+    }
+  });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes[storageKey] || !currentUrl) return;
+    const previous = changes[storageKey].oldValue?.[currentUrl];
+    const profile = changes[storageKey].newValue?.[currentUrl];
+    if (JSON.stringify(previous) === JSON.stringify(profile) || profile?.writer === writer) return;
+    routeVersion++;
+    if (profile) {
+      useProfile(profile);
+    } else {
+      remembered = false;
+      clearMasks();
+    }
+  });
+  chrome.runtime.onMessage.addListener((message, sender, respond) => {
+    if (sender.id !== chrome.runtime.id || message?.source !== 'hide-elements') return;
+    handleCommand(message).then(respond).catch(() => {
+      reportSaveError();
+      respond(pageState());
+    });
+    return true;
   });
 })();
