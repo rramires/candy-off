@@ -36,6 +36,23 @@ body {
   background: var(--surface);
 }
 
+.header #extension-enabled {
+  margin-left: auto;
+}
+
+.blur-setup {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.paused-message {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--background);
+}
+
 .brand-icon {
   flex: none;
 }
@@ -141,15 +158,6 @@ input:disabled {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-}
-
-.count {
-  color: var(--accent-hover);
-  background: var(--tint);
-  padding: 3px 8px;
-  border-radius: 99px;
-  font-size: 12px;
-  white-space: nowrap;
 }
 
 .strength-control {

@@ -1,16 +1,28 @@
 (() => {
-  function applyMirror(enabled) {
-    document.documentElement.toggleAttribute('data-hide-elements-meet-mirror', enabled === true);
+  const defaults = { extensionEnabled: true, mirrorMeet: false };
+  const changesSeen = {};
+  let settings;
+
+  function applyMirror() {
+    document.documentElement?.toggleAttribute(
+      'data-hide-elements-meet-mirror',
+      settings?.extensionEnabled !== false && settings?.mirrorMeet === true,
+    );
   }
 
-  let preferenceChanged = false;
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || !changes.mirrorMeet) return;
-    preferenceChanged = true;
-    applyMirror(changes.mirrorMeet.newValue);
+    if (area !== 'local') return;
+    for (const key of Object.keys(defaults)) {
+      if (changes[key]) changesSeen[key] = changes[key].newValue ?? defaults[key];
+    }
+    if (!settings) return;
+    Object.assign(settings, changesSeen);
+    applyMirror();
   });
 
-  chrome.storage.local.get('mirrorMeet').then(({ mirrorMeet }) => {
-    if (!preferenceChanged) applyMirror(mirrorMeet);
+  chrome.storage.local.get(defaults).then(initial => {
+    settings = { ...initial, ...changesSeen };
+    applyMirror();
   }).catch(() => {});
+  document.addEventListener('DOMContentLoaded', applyMirror, { once: true });
 })();

@@ -1,4 +1,4 @@
-[data-hide-elements-blur] {
+:root[data-candy-off-active] [data-hide-elements-blur] {
   filter: blur(var(--candy-off-blur-radius, 4px)) !important;
 }
 

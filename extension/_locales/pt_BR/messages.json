@@ -90,18 +90,6 @@
       }
     }
   },
-  "oneItemBlurred": {
-    "message": "1 item desfocado"
-  },
-  "itemsBlurred": {
-    "message": "$COUNT$ itens desfocados",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "connectionChanged": {
     "message": "A conexão com a página mudou. Abra o painel novamente."
   },
@@ -160,5 +148,14 @@
   },
   "restoreError": {
     "message": "Não foi possível reaplicar o desfoque salvo nesta página."
+  },
+  "extensionEnabled": {
+    "message": "Ativar Candy Off"
+  },
+  "extensionPaused": {
+    "message": "Candy Off está pausada."
+  },
+  "extensionSwitchError": {
+    "message": "Não foi possível ativar ou pausar a Candy Off."
   }
 }

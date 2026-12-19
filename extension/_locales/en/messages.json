@@ -90,18 +90,6 @@
       }
     }
   },
-  "oneItemBlurred": {
-    "message": "1 item blurred"
-  },
-  "itemsBlurred": {
-    "message": "$COUNT$ items blurred",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "connectionChanged": {
     "message": "The connection to the page changed. Reopen the panel."
   },
@@ -160,5 +148,14 @@
   },
   "restoreError": {
     "message": "Could not reapply the saved blur on this page."
+  },
+  "extensionEnabled": {
+    "message": "Enable Candy Off"
+  },
+  "extensionPaused": {
+    "message": "Candy Off is paused."
+  },
+  "extensionSwitchError": {
+    "message": "Could not change whether Candy Off is enabled."
   }
 }

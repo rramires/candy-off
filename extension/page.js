@@ -22,6 +22,8 @@
   let stylesReady;
   let remembered = false;
   let persistenceError = '';
+  let extensionEnabled = false;
+  let enabledChanged = false;
   let editor;
   let picker;
   let frameRequest = 0;
@@ -122,6 +124,7 @@
   }
 
   function bindMask(element, mask) {
+    document.documentElement.toggleAttribute('data-candy-off-active', extensionEnabled);
     mask.element = element;
     if (mask.fieldId) {
       fieldIds.set(element, mask.fieldId);
@@ -279,7 +282,7 @@
   }
 
   function startEditing() {
-    if (editor) return;
+    if (editor || !extensionEnabled) return;
     editor = createEditor();
     drawOutlines();
   }
@@ -422,13 +425,25 @@
     });
   }
 
+  function setExtensionEnabled(enabled) {
+    extensionEnabled = enabled;
+    document.documentElement?.toggleAttribute('data-candy-off-active', enabled);
+    if (!enabled) finishEditing();
+  }
+
+  const enabledReady = chrome.storage.local.get({ extensionEnabled: true }).then(settings => {
+    if (!enabledChanged) setExtensionEnabled(settings.extensionEnabled !== false);
+  }).catch(() => {
+    if (!enabledChanged) setExtensionEnabled(true);
+  });
+
   function refreshLocation() {
     const url = pageUrl(location.href);
     if (url === currentUrl) return routeReady;
     currentUrl = url;
     const version = ++routeVersion;
     useProfile(null);
-    routeReady = url ? read().then(pages => {
+    routeReady = url ? enabledReady.then(read).then(pages => {
       if (version === routeVersion && pages[url]) useProfile(pages[url]);
     }).catch(() => {
       if (version === routeVersion) persistenceError = chrome.i18n.getMessage('savedPagesLoadError');
@@ -547,7 +562,11 @@
   }
 
   async function handleCommand(message) {
+    await enabledReady;
     await refreshLocation();
+    if (!extensionEnabled && ['remember', 'set-field', 'set-item', 'set-strength', 'pick'].includes(message.action)) {
+      return pageState();
+    }
     if (message.action !== 'list') persistenceError = '';
     let result;
     switch (message.action) {
@@ -599,7 +618,12 @@
     }
   });
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || !changes[storageKey] || !currentUrl) return;
+    if (area !== 'local') return;
+    if (changes.extensionEnabled) {
+      enabledChanged = true;
+      setExtensionEnabled(changes.extensionEnabled.newValue !== false);
+    }
+    if (!changes[storageKey] || !currentUrl) return;
     const previous = changes[storageKey].oldValue?.[currentUrl];
     const profile = changes[storageKey].newValue?.[currentUrl];
     if (JSON.stringify(previous) === JSON.stringify(profile) || profile?.writer === writer) return;

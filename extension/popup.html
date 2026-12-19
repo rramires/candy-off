@@ -12,40 +12,42 @@
   <header class="header">
     <img class="brand-icon" src="icons/icon48.png" width="36" height="36" alt="">
     <h1>Candy Off</h1>
+    <input id="extension-enabled" type="checkbox" role="switch" checked disabled
+      data-i18n="extensionEnabled" data-i18n-attribute="aria-label">
   </header>
 
   <main>
     <section class="surface" id="blur-section" aria-labelledby="blur-heading" aria-busy="true">
-      <div class="section-heading">
-        <h2 id="blur-heading" data-i18n="blurHeading"></h2>
-        <p class="count" id="blur-count" aria-live="polite" hidden></p>
-      </div>
+      <h2 id="blur-heading" data-i18n="blurHeading"></h2>
       <p class="hint" id="page-message" role="status" data-i18n="connectingToPage"></p>
+      <p class="hint paused-message" id="paused-message" data-i18n="extensionPaused" role="status" hidden></p>
       <div id="blur-controls" hidden>
-        <button id="remember-page" type="button" class="text-button remember-button" data-i18n="rememberPage" hidden></button>
-        <div id="missing-selections" class="hint missing-selections" role="status" hidden>
-          <p data-i18n="missingSelections"></p>
-          <ul id="missing-elements"></ul>
-        </div>
-        <button type="button" class="pick-button" id="pick">
-          <span class="pick-icon" aria-hidden="true"></span>
-          <span data-i18n="pickElement"></span>
-        </button>
-        <ul class="panel-list blurred-items" id="blurred-items" data-i18n="selectedElements" data-i18n-attribute="aria-label" hidden></ul>
-        <div class="strength-control">
-          <div class="section-heading">
-            <label for="blur-strength" data-i18n="blurStrength"></label>
-            <output id="blur-strength-value" for="blur-strength" aria-hidden="true"></output>
+        <fieldset class="blur-setup" id="blur-setup">
+          <button id="remember-page" type="button" class="text-button remember-button" data-i18n="rememberPage" hidden></button>
+          <div id="missing-selections" class="hint missing-selections" role="status" hidden>
+            <p data-i18n="missingSelections"></p>
+            <ul id="missing-elements"></ul>
           </div>
-          <input type="range" id="blur-strength" min="1" step="1">
-        </div>
-        <div class="section-heading fields-heading">
-          <label for="field-search" data-i18n="formFields"></label>
-          <button type="button" class="text-button" id="refresh-fields" data-i18n="refreshFields"></button>
-        </div>
-        <input type="search" id="field-search" data-i18n="searchFields" data-i18n-attribute="placeholder">
-        <ul class="panel-list" id="fields" data-i18n="availableFields" data-i18n-attribute="aria-label"></ul>
-        <p class="hint" id="empty-fields" role="status" hidden></p>
+          <button type="button" class="pick-button" id="pick">
+            <span class="pick-icon" aria-hidden="true"></span>
+            <span data-i18n="pickElement"></span>
+          </button>
+          <ul class="panel-list blurred-items" id="blurred-items" data-i18n="selectedElements" data-i18n-attribute="aria-label" hidden></ul>
+          <div class="strength-control">
+            <div class="section-heading">
+              <label for="blur-strength" data-i18n="blurStrength"></label>
+              <output id="blur-strength-value" for="blur-strength" aria-hidden="true"></output>
+            </div>
+            <input type="range" id="blur-strength" min="1" step="1">
+          </div>
+          <div class="section-heading fields-heading">
+            <label for="field-search" data-i18n="formFields"></label>
+            <button type="button" class="text-button" id="refresh-fields" data-i18n="refreshFields"></button>
+          </div>
+          <input type="search" id="field-search" data-i18n="searchFields" data-i18n-attribute="placeholder">
+          <ul class="panel-list" id="fields" data-i18n="availableFields" data-i18n-attribute="aria-label"></ul>
+          <p class="hint" id="empty-fields" role="status" hidden></p>
+        </fieldset>
         <div class="actions">
           <button type="button" class="text-button" id="clear" data-i18n="clearAll"></button>
           <button type="button" class="primary-button" id="finish" data-i18n="finishSetup" disabled></button>

@@ -1,11 +1,13 @@
 const { pageUrl, storageKey, read } = candyOffSavedPages;
+const extensionSwitch = document.querySelector('#extension-enabled');
+const pausedMessage = document.querySelector('#paused-message');
+const blurSetup = document.querySelector('#blur-setup');
 const mirror = document.querySelector('#mirror');
 const mirrorHint = document.querySelector('#mirror-hint');
 const errorMessage = document.querySelector('#error');
 const blurSection = document.querySelector('#blur-section');
 const blurControls = document.querySelector('#blur-controls');
 const pageMessage = document.querySelector('#page-message');
-const count = document.querySelector('#blur-count');
 const blurredItemList = document.querySelector('#blurred-items');
 const strength = document.querySelector('#blur-strength');
 const strengthValue = document.querySelector('#blur-strength-value');
@@ -33,18 +35,55 @@ for (const element of document.querySelectorAll('[data-i18n]')) {
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 let fields = [];
 let commands = Promise.resolve();
+let editing = false;
+let mirrorAvailable = false;
+let switchChanged = false;
 
 function showError(message) {
   errorMessage.textContent = message;
   errorMessage.hidden = !message;
 }
 
+function renderExtensionEnabled(enabled) {
+  extensionSwitch.checked = enabled;
+  pausedMessage.hidden = enabled;
+  blurSetup.disabled = !enabled;
+  finish.disabled = !enabled || !editing;
+  mirror.disabled = !enabled || !mirrorAvailable;
+}
+
+async function configureExtensionSwitch() {
+  try {
+    const { extensionEnabled } = await chrome.storage.local.get({ extensionEnabled: true });
+    if (!switchChanged) renderExtensionEnabled(extensionEnabled !== false);
+    extensionSwitch.disabled = false;
+  } catch {
+    showError(chrome.i18n.getMessage('extensionSwitchError'));
+  }
+}
+
+extensionSwitch.addEventListener('change', async () => {
+  const enabled = extensionSwitch.checked;
+  extensionSwitch.disabled = true;
+  try {
+    await chrome.storage.local.set({ extensionEnabled: enabled });
+    renderExtensionEnabled(enabled);
+    if (!blurControls.hidden) await runCommand('list');
+  } catch {
+    renderExtensionEnabled(!enabled);
+    showError(chrome.i18n.getMessage('extensionSwitchError'));
+  } finally {
+    extensionSwitch.disabled = false;
+  }
+});
+
 async function configureMirror() {
   if (!tab?.url || new URL(tab.url).origin !== 'https://meet.google.com') return;
 
   const { mirrorMeet = false } = await chrome.storage.local.get('mirrorMeet');
   mirror.checked = mirrorMeet;
-  mirror.disabled = false;
+  mirrorAvailable = true;
+  mirror.disabled = !extensionSwitch.checked;
   mirrorHint.textContent = chrome.i18n.getMessage('mirrorEffect');
 
   mirror.addEventListener('change', async () => {
@@ -57,7 +96,7 @@ async function configureMirror() {
       mirror.checked = !checked;
       showError(chrome.i18n.getMessage('mirrorSaveError'));
     } finally {
-      mirror.disabled = false;
+      mirror.disabled = !extensionSwitch.checked;
     }
   });
 }
@@ -115,11 +154,8 @@ function renderSelectedItems(items) {
 
 function renderState(state) {
   if (state.selectedItems) renderSelectedItems(state.selectedItems);
-  count.hidden = false;
-  const blurCount = state.total === 1 ? chrome.i18n.getMessage('oneItemBlurred') :
-    chrome.i18n.getMessage('itemsBlurred', String(state.total));
-  if (count.textContent !== blurCount) count.textContent = blurCount;
-  finish.disabled = !state.editing;
+  editing = state.editing;
+  finish.disabled = !extensionSwitch.checked || !editing;
   clear.disabled = !state.total && !state.remembered && !state.missing.length;
   remember.hidden = !state.canRemember;
   remember.disabled = state.remembered;
@@ -254,8 +290,15 @@ savedPages.addEventListener('toggle', async () => {
 });
 clearSavedPages.addEventListener('click', () => removeSavedPages('forget-all'));
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes[storageKey]) renderSavedPages(changes[storageKey].newValue ?? {});
+  if (area !== 'local') return;
+  if (changes[storageKey]) renderSavedPages(changes[storageKey].newValue ?? {});
+  if (changes.extensionEnabled) {
+    switchChanged = true;
+    renderExtensionEnabled(changes.extensionEnabled.newValue !== false);
+  }
 });
+
+await configureExtensionSwitch();
 
 try {
   const state = await connectToPage();
