@@ -6,6 +6,8 @@ Candy Off is a Google Chrome extension that brings page blurring and Google Meet
 
 The interface uses Brazilian Portuguese when Chrome is set to pt-BR. English is the default for all other browser locales.
 
+![Candy Off popup in English with blur checkboxes and the strength slider](docs/images/candy-off-en.png)
+
 ## Installation
 
 1. Download and extract the Chrome ZIP from [Releases](https://github.com/rramires/candy-off/releases). If you cloned the repository, use the `extension/` folder.

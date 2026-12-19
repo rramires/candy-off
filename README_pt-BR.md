@@ -6,6 +6,8 @@ Extensão para o Google Chrome que reúne, no mesmo painel, o desfoque de campos
 
 A interface usa português do Brasil quando o Chrome está em pt-BR. O inglês é o idioma padrão para as demais configurações do navegador.
 
+![Painel da Candy Off em português do Brasil com caixas de seleção e controle de intensidade](docs/images/candy-off-pt-BR.png)
+
 ## Instalação
 
 1. Baixe e extraia o ZIP do Chrome em [Releases](https://github.com/rramires/candy-off/releases). Se clonou o repositório, use a pasta `extension/`.
